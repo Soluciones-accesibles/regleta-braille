@@ -1,0 +1,1432 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Regleta y punzón en pantalla para aprender a escribir braille en espejo."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="iconos/icono-192.png"><link rel="apple-touch-icon" href="iconos/icono-180.png"><meta name="theme-color" content="#2d5b88"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Regleta Braille Virtual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: la regleta es la protagonista — un marco de aluminio con ventanillas de seis agujeros sobre la hoja;
+   arriba la barra de menús y las acciones rápidas (voltear, guardar), abajo lo que dice y las correcciones. */
+:root{
+  --bg:#ECEEF0; --paper:#FBFAF6; --ink:#1A2129; --muted:#5B6672; --line:#CDD3D9;
+  --metal:#C9CFD6; --metal-2:#AEB6BF; --metal-edge:#8E98A3; --hole:#F3F1EA; --hole-ring:#7D8793;
+  --dot:#1E3A5C; --dot-hi:#4D74A0; --accent:#2D5B88; --accent-soft:#DCE6F0; --warn:#B4561A; --warn-soft:#F6E4D6; --ok:#2F6B45;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,monospace;
+  --cw:46px;   /* ancho de una ventanilla */
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151A1F; --paper:#20262C; --ink:#E7EBEE; --muted:#9BA6B1; --line:#36404A;
+  --metal:#4A535D; --metal-2:#3B434C; --metal-edge:#5E6873; --hole:#2A3138; --hole-ring:#8D99A6;
+  --dot:#E6EDF4; --dot-hi:#FFFFFF; --accent:#8DB6E0; --accent-soft:#24364A; --warn:#E59A62; --warn-soft:#3E2A1C; --ok:#7CC496; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151A1F; --paper:#20262C; --ink:#E7EBEE; --muted:#9BA6B1; --line:#36404A;
+  --metal:#4A535D; --metal-2:#3B434C; --metal-edge:#5E6873; --hole:#2A3138; --hole-ring:#8D99A6;
+  --dot:#E6EDF4; --dot-hi:#FFFFFF; --accent:#8DB6E0; --accent-soft:#24364A; --warn:#E59A62; --warn-soft:#3E2A1C; --ok:#7CC496; color-scheme:dark}
+
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px;box-sizing:border-box}
+*{box-sizing:border-box}
+.app{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:28px;margin:0;letter-spacing:.01em;text-wrap:balance}
+.lead{margin:2px 0 0;color:var(--muted);max-width:68ch}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.brand .mark{font-size:34px;color:var(--accent);letter-spacing:3px;line-height:1}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.bar label.f{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted);min-width:0}
+.bar input[type=text],.bar select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-width:0}
+.bar input[type=text]{width:190px;max-width:100%}
+.sep{flex:1}
+.seg{display:inline-flex;border:1px solid var(--metal-edge);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--paper);color:var(--ink);padding:8px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--metal-edge)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper);font-weight:700}
+.btn{font:inherit;font-size:14px;border:1px solid var(--metal-edge);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover,.seg button:not([aria-pressed="true"]):hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:700}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:16px;height:16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* La regleta */
+.side{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.side b{font-size:18px}
+.side .hint{color:var(--muted);font-size:14px}
+.dir{font-family:var(--f-mono);font-size:13px;color:var(--accent)}
+.scroller{overflow-x:auto;border-radius:12px}
+.slate{display:inline-flex;flex-direction:column;gap:10px;padding:18px;border-radius:12px;
+  background:linear-gradient(180deg,var(--metal),var(--metal-2));border:1px solid var(--metal-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -16px rgba(0,0,0,.45)}
+.slate.reading{background:var(--paper);border-color:var(--line);box-shadow:0 10px 24px -16px rgba(0,0,0,.35)}
+.slate:focus{outline:none}
+.slate:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.row{display:flex;gap:6px;align-items:center}
+.rn{font-family:var(--f-mono);font-size:12px;color:var(--muted);width:22px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+.slate:not(.reading) .rn{color:#3D4752}
+:root[data-theme="dark"] .slate:not(.reading) .rn{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .slate:not(.reading) .rn{color:var(--ink)}}
+.cell{width:var(--cw);height:calc(var(--cw)*1.45);flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);
+  gap:3px 4px;padding:6px 6px;border-radius:6px;background:var(--hole);border:1px solid var(--metal-edge);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.25);position:relative}
+.slate.reading .cell{background:transparent;border-color:transparent;box-shadow:none}
+.cell.cur{outline:2px solid var(--accent);outline-offset:2px}
+.cell.changed{box-shadow:inset 0 0 0 2px var(--warn),inset 0 2px 3px rgba(0,0,0,.2);background:var(--warn-soft)}
+.slate.reading .cell.changed{background:var(--warn-soft);border-color:var(--warn)}
+.dot{appearance:none;border:0;padding:0;margin:auto;width:var(--ds,16px);height:var(--ds,16px);border-radius:50%;cursor:pointer;
+  background:transparent;box-shadow:inset 0 0 0 1.5px var(--hole-ring);position:relative;font:inherit;color:var(--muted)}
+.dot::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:9px;line-height:1;color:var(--muted);pointer-events:none}
+.dot.on::after,.slate.reading .dot::after{content:""}
+.nonum .dot::after{content:""}
+.dot.on{background:radial-gradient(circle at 35% 30%,var(--dot-hi),var(--dot) 65%);box-shadow:0 1px 1.5px rgba(0,0,0,.35)}
+.slate.reading .dot{cursor:default;box-shadow:none}
+.slate.reading .dot:not(.on){background:transparent}
+.slate.reading .dot:not(.on)::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--line)}
+.slate.reading .dot.on{box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.dot:hover:not(.on){box-shadow:inset 0 0 0 2px var(--accent)}
+.slate.reading .dot:hover:not(.on){box-shadow:none}
+.cell .tr{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font-size:12px;color:var(--accent);font-weight:700;line-height:1}
+.row.show-tr{margin-bottom:14px}
+@media (prefers-reduced-motion:no-preference){.dot{transition:background .08s, box-shadow .08s}.slate{transition:background .2s}}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.panel h2{font-size:17px;margin:0}
+.says{font-size:20px;line-height:1.6;white-space:pre-wrap;min-height:1.6em;overflow-wrap:anywhere}
+.says .unk{color:var(--warn)}
+.status{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.status b{color:var(--ink);font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.msg{color:var(--ok);font-weight:700}
+.msg.err{color:var(--warn)}
+.review{border-left:4px solid var(--warn)}
+.review ol{margin:0;padding-left:22px;font-variant-numeric:tabular-nums}
+.review li{margin:2px 0}
+.cells-inline{font-family:var(--f-mono);font-size:20px}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--warn-soft);border:1px solid var(--warn);border-radius:8px;padding:8px 12px;font-size:14px}
+details.help{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+details.help summary{cursor:pointer;font-weight:700}
+details.help ul{margin:8px 0 0;padding-left:20px;max-width:75ch}
+details.help li{margin:4px 0}
+kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--bg)}
+/* Barra de menús, como en la Máquina Braille Virtual */
+.menubar{list-style:none;margin:0;padding:3px;display:flex;flex-wrap:wrap;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.menubar>li{position:relative}
+.menubar button{font:inherit;color:var(--ink);background:transparent;border:0;cursor:pointer;text-align:left}
+.mb{font-size:15px;padding:6px 14px;border-radius:6px}
+.mb:hover,.mb[aria-expanded="true"]{background:var(--accent-soft)}
+.mb u{text-decoration-thickness:1.5px;text-underline-offset:2px}
+.menu{list-style:none;margin:0;padding:5px;position:absolute;top:calc(100% + 4px);left:0;z-index:30;min-width:360px;background:var(--paper);border:1px solid var(--metal-edge);border-radius:8px;box-shadow:0 10px 28px -10px rgba(0,0,0,.45)}
+.menu button{white-space:nowrap;display:flex;width:100%;align-items:center;gap:10px;font-size:15px;padding:8px 12px;border-radius:5px}
+.menu button:hover,.menu button:focus{background:var(--accent);color:var(--paper);outline:none}
+.menu button:hover .sc,.menu button:focus .sc{color:var(--paper)}
+.menu .ck{width:1em;text-align:center;flex:none}
+.menu .sc{margin-left:auto;padding-left:20px;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.menu [role="separator"]{height:1px;background:var(--line);margin:5px 4px}
+.mb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+dialog{border:1px solid var(--metal-edge);border-radius:10px;background:var(--paper);color:var(--ink);padding:20px 22px;max-width:min(560px,calc(100vw - 32px));box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,14,18,.45)}
+dialog h2{font-size:19px;margin:0 0 12px}
+dialog .row2{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+dialog label.f{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--muted)}
+dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+.dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#dlgHelp{max-width:min(760px,calc(100vw - 32px));max-height:calc(88vh / var(--z,1));overflow:auto}
+#dlgHelp h3{font-size:17px;margin:18px 0 6px}
+#dlgHelp h3:focus{outline:2px solid var(--accent);outline-offset:3px}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;align-items:start}
+.signs table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 10px}
+.signs caption{text-align:left;font-weight:700;padding:6px 0 4px;color:var(--ink)}
+.signs th,.signs td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:middle}
+.signs th{font-size:13px;color:var(--muted);font-weight:600}
+.signs .bc{font-size:22px;line-height:1;color:var(--accent)}
+/* Signo generador, en la esquina del encabezado */
+.gen{display:flex;gap:12px;align-items:flex-end}
+.gen figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.gen figure.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.gen .g{display:grid;grid-template-columns:repeat(2,26px);grid-auto-rows:26px;gap:5px 8px}
+.gen .g span{display:grid;place-items:center;border-radius:50%;border:2px solid var(--accent);color:var(--ink);font:700 14px/1 var(--f-body)}
+.gen figcaption{font-size:12px;color:var(--muted);text-align:center;line-height:1.25}
+#dlgHelp ul{padding-left:20px;margin:0}
+#dlgHelp li{margin:5px 0}
+.holder{display:none}
+.exit{max-width:560px;margin:12vh auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px}
+.exit .mark{font-size:34px;color:var(--accent);letter-spacing:3px;line-height:1}
+.exit h1{font-size:24px}
+.exit p{margin:0}
+/* Ver › Fondo oscuro y letras blancas: negro puro, letras blancas y realces en amarillo (baja visión) */
+:root[data-contrast="hc"]{
+  --bg:#000; --paper:#000; --ink:#FFF; --muted:#E6E6E6; --line:#9A9A9A;
+  --metal:#1A1A1A; --metal-2:#111; --metal-edge:#E0E0E0; --hole:#000; --hole-ring:#FFF;
+  --dot:#FFD60A; --dot-hi:#FFF3A0; --accent:#FFD60A; --accent-soft:#3D3300; --warn:#FF9F43; --warn-soft:#3A2410; --ok:#7CFC9A; color-scheme:dark}
+:root[data-contrast="hc"] .slate:not(.reading) .rn{color:#FFF}
+:root[data-contrast="hc"] .btn.primary{color:#000}
+:root[data-contrast="hc"] .dot::after{color:#FFF}
+.app{zoom:var(--z,1);max-width:min(1240px,calc((100vw - 32px) / var(--z,1)))}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Ventanilla grande: para escribir con el dedo en celulares y tabletas */
+.big{position:sticky;bottom:0;z-index:5;background:var(--paper);border:1px solid var(--metal-edge);border-radius:12px;padding:10px 12px 12px;box-shadow:0 -8px 24px -14px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}
+.big-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px}
+.big-head .says1{color:var(--accent);font-weight:700}
+.big-main{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,28px)}
+.big-main{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+.adj-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adj{position:relative;display:block;height:64px;touch-action:none;user-select:none;-webkit-user-select:none}
+.adj input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:100%;margin:0;background:var(--bg);border:2px solid var(--metal-edge);border-radius:12px;cursor:ns-resize;touch-action:none}
+.adj input::-webkit-slider-runnable-track{background:transparent;height:100%}
+.adj input::-webkit-slider-thumb{-webkit-appearance:none;width:0;height:0}
+.adj input::-moz-range-thumb{width:0;height:0;border:0;background:transparent}
+.adj input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.adj-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;font-size:16px;line-height:1.15;color:var(--ink)}
+.adj-t .ar{font-size:13px;color:var(--muted)}
+.big-cell{display:grid;grid-template-columns:repeat(2,var(--bd));grid-auto-rows:var(--bd);gap:10px 16px;padding:12px 16px;background:var(--metal);border:2px solid var(--metal-edge);border-radius:12px;--bd:clamp(50px,13.5vw,68px);touch-action:manipulation}
+.bdot{appearance:none;border:2px solid var(--hole-ring);border-radius:50%;background:var(--hole);color:var(--muted);font:700 20px/1 var(--f-body);cursor:pointer;touch-action:manipulation;padding:0}
+.bdot.on{background:radial-gradient(circle at 35% 30%,var(--dot-hi),var(--dot) 65%);color:transparent;border-color:var(--dot)}
+.bdot:disabled{cursor:default;opacity:.85}
+.bdot:focus-visible,.bnav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bnav{appearance:none;font:700 16px/1.2 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-width:92px;min-height:64px;padding:8px 6px;font-size:15px;cursor:pointer;touch-action:manipulation}
+.bnav .ar{display:block;font-size:24px;line-height:1}
+.big-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.big-foot .btn{min-height:44px}
+.has-big .cell{scroll-margin-bottom:420px}
+@media (max-width:440px){ .bnav{min-width:72px;padding:8px 4px;font-size:14px} .big-main{gap:8px} .big-cell{--bd:clamp(46px,13vw,62px);gap:10px 14px;padding:10px 12px} }
+@media (max-width:640px){ h1{font-size:23px} .bar input[type=text]{width:150px} }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">⠗⠧</span>
+      <div><h1>Regleta Braille Virtual</h1>
+        <p class="lead">Escribe braille punto a punto, como con regleta y punzón: de derecha a izquierda y en espejo. Luego voltea la hoja para leer lo que escribiste.</p></div>
+    </div>
+    <div class="gen">
+      <figure id="genRead" role="img" aria-label="Signo generador, como se lee: puntos 1, 2 y 3 en la columna izquierda, de arriba abajo; puntos 4, 5 y 6 en la columna derecha.">
+        <div class="g" aria-hidden="true"><span>1</span><span>4</span><span>2</span><span>5</span><span>3</span><span>6</span></div>
+        <figcaption aria-hidden="true">Signo generador<br>(como se lee)</figcaption>
+      </figure>
+      <figure id="genWrite" role="img" aria-label="Signo generador en la regleta común, en espejo: puntos 1, 2 y 3 en la columna derecha, de arriba abajo; puntos 4, 5 y 6 en la columna izquierda.">
+        <div class="g" aria-hidden="true"><span>4</span><span>1</span><span>5</span><span>2</span><span>6</span><span>3</span></div>
+        <figcaption aria-hidden="true">En la regleta común<br>(en espejo)</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <nav aria-label="Menú principal">
+    <ul class="menubar" id="menubar" role="menubar" aria-label="Menú principal">
+      <li role="none"><button class="mb" role="menuitem" id="mbFile" aria-haspopup="menu" aria-expanded="false" aria-controls="mFile" aria-keyshortcuts="Alt+A" tabindex="0"><span><u>A</u>rchivo</span></button>
+        <ul class="menu" role="menu" id="mFile" aria-label="Archivo" hidden>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="new"><span class="ck"></span>Hoja nueva (borrar todo)…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="open" aria-keyshortcuts="Control+O"><span class="ck"></span>Abrir trabajo…<span class="sc">Ctrl+O</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="save" aria-keyshortcuts="Control+G"><span class="ck"></span>Guardar (.mbv, como la Máquina Braille Virtual)<span class="sc">Ctrl+G</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveBrf" aria-keyshortcuts="Control+Shift+G"><span class="ck"></span>Guardar en BRF (impresora braille)<span class="sc">Ctrl+Mayús+G</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveTxt"><span class="ck"></span>Guardar en braille Unicode (.txt)</button></li>
+          <li role="separator" id="sepRev"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="saveRev"><span class="ck"></span>Guardar el trabajo corregido</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="copyRev"><span class="ck"></span>Copiar las correcciones</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="exit"><span class="ck"></span>Salir</button></li>
+        </ul>
+      </li>
+      <li role="none"><button class="mb" role="menuitem" id="mbEdit" aria-haspopup="menu" aria-expanded="false" aria-controls="mEdit" aria-keyshortcuts="Alt+E" tabindex="-1"><span><u>E</u>dición</span></button>
+        <ul class="menu" role="menu" id="mEdit" aria-label="Edición" hidden>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="undo" aria-keyshortcuts="Control+Z"><span class="ck"></span>Deshacer<span class="sc">Ctrl+Z</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insCell" aria-keyshortcuts="I"><span class="ck"></span>Insertar un cajetín en blanco<span class="sc">I</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insCells"><span class="ck"></span>Insertar varios cajetines en blanco…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insRow" aria-keyshortcuts="Shift+I"><span class="ck"></span>Insertar un renglón en blanco<span class="sc">Mayús+I</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="clearCell" aria-keyshortcuts="Delete"><span class="ck"></span>Borrar la ventanilla actual<span class="sc">Supr</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="new"><span class="ck"></span>Borrar toda la hoja…</button></li>
+        </ul>
+      </li>
+      <li role="none"><button class="mb" role="menuitem" id="mbView" aria-haspopup="menu" aria-expanded="false" aria-controls="mView" aria-keyshortcuts="Alt+V" tabindex="-1"><span><u>V</u>er</span></button>
+        <ul class="menu" role="menu" id="mView" aria-label="Ver" hidden>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="flip" aria-checked="false" aria-keyshortcuts="F2"><span class="ck" aria-hidden="true"></span>Voltear la hoja (lado de lectura)<span class="sc">F2</span></button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="optTr" aria-checked="false" aria-keyshortcuts="F4"><span class="ck" aria-hidden="true"></span>Mostrar lo que dice<span class="sc">F4</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="readLine" aria-keyshortcuts="F7"><span class="ck"></span>Leer en voz alta el renglón<span class="sc">F7</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="readAll" aria-keyshortcuts="F8"><span class="ck"></span>Leer en voz alta toda la hoja<span class="sc">F8</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="voicePick"><span class="ck"></span>Voz y velocidad…</button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="voice" aria-checked="true"><span class="ck" aria-hidden="true"></span>Voz de la aplicación (apágala si usas TalkBack o VoiceOver)</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="optNum" aria-checked="true"><span class="ck" aria-hidden="true"></span>Números de los puntos</button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="bigCell" aria-checked="false"><span class="ck" aria-hidden="true"></span>Ventanilla grande (para pantallas táctiles)</button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="sound" aria-checked="true"><span class="ck" aria-hidden="true"></span>Sonido al marcar los puntos</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="contrast" aria-checked="false" aria-keyshortcuts="Control+Shift+C"><span class="ck" aria-hidden="true"></span>Fondo oscuro y letras blancas<span class="sc">Ctrl+Mayús+C</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomIn" aria-keyshortcuts="Control+Plus"><span class="ck"></span>Aumentar zoom<span class="sc">Ctrl++</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomOut" aria-keyshortcuts="Control+Minus"><span class="ck"></span>Reducir zoom<span class="sc">Ctrl+−</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomReset" aria-keyshortcuts="Control+0"><span class="ck"></span><span id="zoomLbl">Zoom normal (100 %)</span><span class="sc">Ctrl+0</span></button></li>
+        </ul>
+      </li>
+      <li role="none"><button class="mb" role="menuitem" id="mbSheet" aria-haspopup="menu" aria-expanded="false" aria-controls="mSheet" aria-keyshortcuts="Alt+H" tabindex="-1"><span><u>H</u>oja</span></button>
+        <ul class="menu" role="menu" id="mSheet" aria-label="Hoja" hidden>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="modeNeg" aria-checked="true"><span class="ck" aria-hidden="true"></span>Regleta común (en espejo, de derecha a izquierda)</button></li>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="modePos" aria-checked="false"><span class="ck" aria-hidden="true"></span>Regleta de punto positivo</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="paperA4" aria-checked="true"><span class="ck" aria-hidden="true"></span>A4: 28 celdas × 27 renglones</button></li>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="paperA4w" aria-checked="false"><span class="ck" aria-hidden="true"></span>A4: 30 celdas × 27 renglones</button></li>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="paperCurso" aria-checked="false"><span class="ck" aria-hidden="true"></span>Plantilla del curso: 18 × 8</button></li>
+          <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="paperCustom" aria-checked="false"><span class="ck" aria-hidden="true"></span>Tamaño personalizado…</button></li>
+        </ul>
+      </li>
+      <li role="none"><button class="mb" role="menuitem" id="mbHelp" aria-haspopup="menu" aria-expanded="false" aria-controls="mHelp" aria-keyshortcuts="Alt+Y" tabindex="-1"><span>A<u>y</u>uda</span></button>
+        <ul class="menu" role="menu" id="mHelp" aria-label="Ayuda" hidden>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="help" aria-keyshortcuts="F1"><span class="ck"></span>Cómo se usa<span class="sc">F1</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="keys"><span class="ck"></span>Atajos de teclado</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="signs"><span class="ck"></span>Tabla de signos</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="about"><span class="ck"></span>Acerca de la Regleta Braille Virtual</button></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="bar" role="group" aria-label="Acciones rápidas">
+    <button class="btn" id="flip" aria-pressed="false">Voltear la hoja</button>
+    <button class="btn" id="readLine" aria-keyshortcuts="F7">Leer renglón <kbd>F7</kbd></button>
+    <button class="btn" id="readAll" aria-keyshortcuts="F8">Leer hoja <kbd>F8</kbd></button>
+    <button class="btn primary" id="saveBtn">Guardar</button>
+    <button id="saveTxt" hidden></button>
+  </div>
+
+  <!-- controles que guardan el estado; se manejan desde los menús -->
+  <div class="holder" aria-hidden="true">
+    <input type="text" id="student" tabindex="-1"><input type="text" id="exercise" tabindex="-1">
+    <button id="mNeg" tabindex="-1"></button><button id="mPos" tabindex="-1"></button>
+    <button id="saveBrf" tabindex="-1"></button><button id="openBtn" tabindex="-1"></button>
+    <button id="undo" tabindex="-1"></button><button id="clear" tabindex="-1"></button>
+    <input type="checkbox" id="optNum" checked tabindex="-1"><input type="checkbox" id="optTr" tabindex="-1">
+    <select id="paper" tabindex="-1"><option value="a4">A4</option><option value="a4w">A4 30</option><option value="curso">curso</option><option value="custom">custom</option></select>
+  </div>
+  <input type="file" id="fileIn" accept=".mbv,.pks,.json,.txt,.brf,.brl,.zip" hidden>
+
+  <dialog id="dlgVoice" aria-labelledby="dlgVoiceT">
+    <form method="dialog">
+      <h2 id="dlgVoiceT">Voz y velocidad de la lectura en voz alta</h2>
+      <p style="margin:0 0 10px">Cada computadora tiene sus propias voces. Elige una voz en español para que las letras y las palabras se pronuncien bien. La elección se guarda en esta computadora.</p>
+      <div class="row2">
+        <label class="f" for="vSel">Voz<select id="vSel"></select></label>
+        <label class="f" for="vRate">Velocidad<select id="vRate"><option value="0.7">Lenta</option><option value="0.85">Algo lenta</option><option value="1">Normal</option><option value="1.15">Algo rápida</option><option value="1.3">Rápida</option></select></label>
+        <button class="btn" type="button" id="vTest">Probar la voz</button>
+      </div>
+      <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgSize" aria-labelledby="dlgSizeT">
+    <form method="dialog">
+      <h2 id="dlgSizeT">Tamaño personalizado de la hoja</h2>
+      <div class="row2">
+        <label class="f" for="cols">Celdas por renglón<select id="cols"></select></label>
+        <label class="f" for="rows">Renglones<select id="rows"></select></label>
+      </div>
+      <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgIns" aria-labelledby="dlgInsT" aria-describedby="dlgInsD">
+    <form method="dialog">
+      <h2 id="dlgInsT">Insertar cajetines en blanco</h2>
+      <p id="dlgInsD" style="margin:0 0 10px">Se dejan en blanco a partir de la ventanilla actual, y lo escrito desde ahí se corre hacia adelante en el mismo renglón.</p>
+      <div class="row2">
+        <label class="f" for="insN">Cuántos cajetines<select id="insN"></select></label>
+      </div>
+      <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
+
+  <div class="confirm" id="confirmClear" hidden>¿Borrar todos los puntos de la hoja? <button class="btn" id="clearYes">Sí, borrar</button><button class="btn" id="clearNo">Cancelar</button></div>
+
+  <div class="side">
+    <div><b id="sideName">Lado de escritura</b> · <span class="dir" id="dirLbl">se escribe ← de derecha a izquierda</span></div>
+    <span class="hint" id="sideHint">En cada ventanilla, el punto 1 está arriba a la derecha. Haz clic en los agujeros para marcar los puntos.</span>
+  </div>
+  <h2 class="sr" id="slateT">Regleta para escribir (Alt + R)</h2>
+  <div class="scroller"><div class="slate" id="slate" tabindex="0" role="application" aria-roledescription="regleta braille" aria-label="Regleta" aria-keyshortcuts="Alt+R"></div></div>
+  <div class="status"><span>Renglón <b id="sRow">1</b></span><span>Celda <b id="sCol">1</b></span><span>Puntos <b id="sDots">—</b></span><span class="msg" id="msg" role="status" aria-live="polite"></span></div>
+
+  <div class="sr" id="sayLive" role="status" aria-live="polite"></div>
+  <section class="big" id="big" hidden aria-labelledby="bigT">
+    <div class="big-head"><h2 id="bigT" style="font-size:15px;margin:0">Ventanilla grande · <span id="bigPos">renglón 1, celda 1</span></h2><span class="says1" id="bigSays" aria-live="polite"></span></div>
+    <div class="big-main" id="bigMain">
+      <button class="bnav" id="bPrev" type="button"><span class="ar" aria-hidden="true" id="bPrevAr">→</span>Anterior</button>
+      <div class="big-cell" id="bigCell" role="group" aria-label="Puntos de la ventanilla">
+        <button class="bdot" type="button" data-n="1">1</button><button class="bdot" type="button" data-n="2">2</button><button class="bdot" type="button" data-n="3">3</button><button class="bdot" type="button" data-n="4">4</button><button class="bdot" type="button" data-n="5">5</button><button class="bdot" type="button" data-n="6">6</button>
+      </div>
+      <button class="bnav" id="bNext" type="button"><span class="ar" aria-hidden="true" id="bNextAr">←</span>Siguiente</button>
+    </div>
+    <div class="adj-row">
+      <label class="adj" id="adjLetterBox"><span class="adj-t" aria-hidden="true"><b>Letras</b><span class="ar">↑ avanza · ↓ retrocede</span></span><input type="range" id="adjLetter" min="0" max="100" step="1" value="50" aria-label="Letras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder" aria-valuetext="Letras"></label>
+      <label class="adj" id="adjWordBox"><span class="adj-t" aria-hidden="true"><b>Palabras</b><span class="ar">↑ avanza · ↓ retrocede</span></span><input type="range" id="adjWord" min="0" max="100" step="1" value="50" aria-label="Palabras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder" aria-valuetext="Palabras"></label>
+    </div>
+    <div class="big-foot"><button class="btn" id="bLine" type="button">Renglón siguiente</button><button class="btn" id="bClear" type="button">Borrar ventanilla</button><button class="btn" id="bFlip" type="button">Voltear la hoja</button><button class="btn" id="bReadLine" type="button">Leer renglón</button><button class="btn" id="bReadAll" type="button">Leer hoja</button></div>
+  </section>
+
+  <section class="panel" id="saysPanel" hidden aria-labelledby="saysT">
+    <h2 id="saysT">Lo que dice la hoja (lado de lectura, braille integral)</h2>
+    <div class="says" id="says"></div>
+  </section>
+
+  <section class="panel review" id="reviewPanel" hidden aria-labelledby="revT">
+    <h2 id="revT">Correcciones</h2>
+    <p style="margin:0;color:var(--muted)" id="revInfo"></p>
+    <ol id="revList"></ol>
+    <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="copyRev">Copiar las correcciones</button><button class="btn" id="saveRev">Guardar el trabajo corregido</button></div>
+  </section>
+
+  <dialog id="dlgHelp" aria-labelledby="dlgHelpT">
+    <form method="dialog">
+      <h2 id="dlgHelpT">Cómo se usa la Regleta Braille Virtual</h2>
+      <ul>
+      <li><b>Regleta común:</b> como con punzón, se escribe en el reverso de la hoja, de derecha a izquierda, y cada letra en espejo: en la ventanilla, los puntos 1, 2 y 3 están a la derecha y los puntos 4, 5 y 6 a la izquierda. Empieza por la ventanilla de la derecha de cada renglón.</li>
+      <li><b>Voltear la hoja</b> muestra el lado de lectura, con los puntos en relieve y de izquierda a derecha. Ahí se comprueba si las letras quedaron bien.</li>
+      <li><b>Punto positivo:</b> para las regletas de punto positivo, que escriben de izquierda a derecha como se lee.</li>
+      <li><b>Menús:</b> <kbd>F10</kbd> o <kbd>Alt</kbd> con la letra subrayada (<kbd>Alt</kbd> + <kbd>A</kbd> Archivo, <kbd>E</kbd> Edición, <kbd>V</kbd> Ver, <kbd>H</kbd> Hoja, <kbd>Y</kbd> Ayuda) abren la barra de menús; se recorre con las flechas, <kbd>Enter</kbd> elige y <kbd>Escape</kbd> vuelve a la regleta.</li>
+      <li><b>Baja visión:</b> Ver › Fondo oscuro y letras blancas (<kbd>Control</kbd> + <kbd>Mayúsculas</kbd> + <kbd>C</kbd>) y el zoom (<kbd>Control</kbd> + <kbd>Más</kbd>, <kbd>Control</kbd> + <kbd>Menos</kbd>, <kbd>Control</kbd> + <kbd>0</kbd>). Con zoom, las ventanillas se agrandan y el renglón se recorre a los lados.</li>
+      <li><b>Celular o tableta:</b> abajo aparece la <b>ventanilla grande</b>, con los seis puntos grandes de la ventanilla actual: se tocan para marcarlos o quitarlos. Al pulsar <b>Siguiente</b> se dice la letra que quedó escrita, y al dejar un espacio, la palabra completa; <b>Anterior</b> dice la letra a la que se llega. Debajo de la ventanilla están las barras <b>Letras</b> y <b>Palabras</b>: pon el dedo en una de ellas y deslízalo <b>hacia arriba</b> para avanzar o <b>hacia abajo</b> para retroceder. El gesto es el mismo con VoiceOver (iPhone, iPad), con TalkBack (Android) y sin lector de pantalla. Los botones <b>Siguiente</b> y <b>Anterior</b> mueven la ventanilla (en la regleta común, la siguiente queda a la izquierda, como con el punzón). En la computadora se activa en Ver › Ventanilla grande.</li>
+      <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». En Ver › Voz y velocidad se elige la voz de la computadora y qué tan rápido lee; conviene elegir una voz en español. Para detener la lectura, <kbd>Escape</kbd>, la misma tecla otra vez (<kbd>F7</kbd> o <kbd>F8</kbd>) o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
+      <li><b>Sonido:</b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.</li>
+      <li><b>Teclado:</b> con la regleta seleccionada, las teclas <kbd>1</kbd> a <kbd>6</kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso</kbd> borra la ventanilla; <kbd>Control</kbd> + <kbd>Z</kbd> deshace.</li>
+      <li><b>Palabras partidas:</b> si al final del renglón partes una palabra con guion (puntos 3 6) y la sigues al comienzo del renglón siguiente, la regleta la reconoce, como la Máquina Braille Virtual: al pulsar <kbd>Enter</kbd> avisa «palabra partida», al terminar la segunda parte (con <kbd>Espacio</kbd>) dice la palabra completa, y al leer el renglón o la hoja se añade «palabra partida: hermano». <b>Leer renglón</b> (<kbd>F7</kbd>) sugiere corregir la división si no respeta las sílabas (herm-ano) o deja una vocal sola. Si la palabra es compuesta con guion (teórico-práctico) y se parte por ese guion, el guion se repite al comienzo del renglón siguiente. Al mostrar lo que dice, cada parte queda en su renglón, como en el papel.</li>
+      <li><b>Insertar:</b> si se olvidó una letra, no hace falta borrar lo que sigue. Pon la ventanilla donde va la letra y elige Edición › Insertar un cajetín en blanco (tecla <kbd>I</kbd>): lo escrito desde ahí se corre un cajetín hacia adelante y queda uno vacío para escribirla. Edición › Insertar varios cajetines en blanco deja los que elijas, y Edición › Insertar un renglón en blanco (<kbd>Mayús</kbd> + <kbd>I</kbd>) baja un renglón el resto de la hoja. Si lo que se corre no cabe en el renglón o en la hoja, no se inserta nada y se avisa, para no perder escritura. <kbd>Control</kbd> + <kbd>Z</kbd> deshace la inserción.</li>
+      <li><b>Con NVDA u otro lector de pantalla en la computadora:</b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P</kbd> repite dónde estás, y <kbd>Alt</kbd> + <kbd>R</kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H</kbd> de NVDA: el título es «Regleta para escribir».</li>
+      <li><b>Guardar:</b> el botón <b>Guardar</b> o <kbd>Control</kbd> + <kbd>G</kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.</li>
+      <li><b>Revisar un trabajo:</b> Archivo › Abrir trabajo carga un archivo guardado. Al corregir un punto, la ventanilla se marca en naranja y la corrección aparece en la lista de correcciones, que se puede copiar o guardar.</li>
+    </ul>
+      <h3 id="hSigns" tabindex="-1">Signos que reconoce la aplicación</h3>
+      <p style="margin:0 0 6px">Al voltear la hoja, la aplicación muestra en tinta lo escrito con estos signos (braille integral). Un signo que no está en la tabla aparece como «¿?».</p>
+      <div class="signs" id="signs"></div>
+      <div class="dlg-btns"><button class="btn primary" value="close">Cerrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgKeys" aria-labelledby="dlgKeysT">
+    <form method="dialog">
+      <h2 id="dlgKeysT">Atajos de teclado</h2>
+      <ul style="padding-left:20px;margin:0">
+        <li><kbd>1</kbd> a <kbd>6</kbd>: marcar o quitar el punto en la ventanilla actual</li>
+        <li><kbd>Alt</kbd> + <kbd>R</kbd>: ir a la regleta desde cualquier parte · <kbd>P</kbd>: decir el renglón, la celda y lo que tiene</li>
+        <li>Flechas: mover la ventanilla · <kbd>Espacio</kbd>: ventanilla siguiente · <kbd>Enter</kbd>: renglón siguiente · <kbd>Supr</kbd> o <kbd>Retroceso</kbd>: borrar la ventanilla</li>
+        <li><kbd>I</kbd>: insertar un cajetín en blanco · <kbd>Mayús</kbd> + <kbd>I</kbd>: insertar un renglón en blanco</li>
+        <li><kbd>F2</kbd>: voltear la hoja · <kbd>F4</kbd>: mostrar lo que dice · <kbd>F7</kbd>: leer el renglón · <kbd>F8</kbd>: leer la hoja (la misma tecla otra vez, o <kbd>Escape</kbd>, detiene la lectura) · <kbd>F1</kbd>: ayuda · <kbd>F10</kbd>: barra de menús</li>
+        <li><kbd>Control</kbd> + <kbd>G</kbd>: guardar (.mbv) · <kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>: guardar BRF · <kbd>Control</kbd> + <kbd>O</kbd>: abrir · <kbd>Control</kbd> + <kbd>Z</kbd>: deshacer</li>
+        <li><kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>C</kbd>: fondo oscuro · <kbd>Control</kbd> + <kbd>Más</kbd> / <kbd>Menos</kbd> / <kbd>0</kbd>: zoom</li>
+      </ul>
+      <div class="dlg-btns"><button class="btn primary" value="close">Cerrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgExit" aria-labelledby="dlgExitT" aria-describedby="dlgExitD">
+    <form method="dialog">
+      <h2 id="dlgExitT">Salir de la Regleta Braille Virtual</h2>
+      <p id="dlgExitD">¿Deseas guardar los cambios de la hoja antes de salir? Si no los guardas, se perderán: la próxima vez la regleta empezará con una hoja en blanco.</p>
+      <div class="dlg-btns"><button class="btn primary" value="yes" autofocus>Sí, guardar</button><button class="btn" value="no">No</button><button class="btn" value="cancel">Cancelar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgOpenWarn" aria-labelledby="dlgOpenWarnT" aria-describedby="dlgOpenWarnD">
+    <form method="dialog">
+      <h2 id="dlgOpenWarnT">Abrir otro trabajo</h2>
+      <p id="dlgOpenWarnD">La hoja tiene cambios sin guardar. ¿Deseas guardarlos antes de abrir otro trabajo?</p>
+      <div class="dlg-btns"><button class="btn primary" value="yes" autofocus>Sí, guardar</button><button class="btn" value="no">No, abrir sin guardar</button><button class="btn" value="cancel">Cancelar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgAbout" aria-labelledby="dlgAboutT">
+    <form method="dialog">
+      <h2 id="dlgAboutT">Acerca de la Regleta Braille Virtual</h2>
+      <p style="margin:0 0 8px">Regleta y punzón en pantalla para aprender a formar las letras braille.</p>
+      <p style="margin:0">Aplicación desarrollada por Denis Povis Medina, profesor de Comunicación del CERCIL (Lima, Perú).</p>
+      <div class="dlg-btns"><button class="btn primary" value="close">Cerrar</button></div>
+    </form>
+  </dialog>
+</div>
+<main class="exit" id="exitScreen" hidden>
+  <span class="mark" aria-hidden="true">⠗⠧</span>
+  <h1 id="exitT" tabindex="-1">Has salido de la Regleta Braille Virtual</h1>
+  <p>La próxima vez que abras la regleta empezará con una hoja en blanco. Para continuar un trabajo guardado, ábrelo con Archivo › Abrir trabajo (Control + O).</p>
+  <p>Ya puedes cerrar esta pestaña.</p>
+  <button class="btn primary" id="exitBack">Volver a la Regleta Braille Virtual</button>
+</main>
+
+<script>
+/* ---------- Datos: la hoja se guarda en orden de lectura (lado de lectura, de izquierda a derecha) ---------- */
+const $ = id => document.getElementById(id);
+const BIT = n => 1 << (n-1);
+let COLS = 28, ROWS = 27;
+const PAPERS = {a4:[28,27], a4w:[30,27], curso:[18,8]};
+let grid = [], original = null, mode = 'neg', flipped = false;
+let contrast = false, zoom = 1, sound = true, voice = true;   // Ver › Fondo oscuro y zoom
+/* Ventanilla grande: se muestra sola en pantallas táctiles (celular, tableta); en la computadora, desde Ver */
+let bigPref = null;
+const touchScreen = (()=>{ try{ return matchMedia('(pointer: coarse)').matches; }catch(e){ return false; } })();
+const bigOn = () => bigPref===null ? touchScreen : bigPref;
+let cur = {r:0, c:0};          // ventanilla actual, en orden de lectura
+const undoStack = [];
+const STORE = 'regleta-virtual-v1';
+
+function blank(){ return Array.from({length:ROWS}, ()=>Array(COLS).fill(0)); }
+function resize(cols, rows){
+  const g = Array.from({length:rows}, (_,r)=>Array.from({length:cols}, (_,c)=> (grid[r] && grid[r][c]) || 0));
+  COLS = cols; ROWS = rows; grid = g;
+  if (original) original = Array.from({length:rows}, (_,r)=>Array.from({length:cols}, (_,c)=> (original[r] && original[r][c]) || 0));
+  cur.r = Math.min(cur.r, ROWS-1); cur.c = Math.min(cur.c, COLS-1);
+}
+grid = blank();
+
+/* Tamaños */
+(function(){
+  const cs = $('cols'), rs = $('rows');
+  [12,14,16,18,20,24,27,28,30,32,36,40].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; cs.appendChild(o); });
+  [4,6,8,10,12,16,20,25,27].forEach(n=>{ const o = document.createElement('option'); o.value = n; o.textContent = n; rs.appendChild(o); });
+  cs.value = COLS; rs.value = ROWS;
+})();
+function syncPaper(){ const k = Object.keys(PAPERS).find(k=>PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS); $('paper').value = k || 'custom'; }
+
+/* ---------- Traducción a tinta (braille integral, lo básico) ---------- */
+const L = {a:'1',b:'12',c:'14',d:'145',e:'15',f:'124',g:'1245',h:'125',i:'24',j:'245',k:'13',l:'123',m:'134',n:'1345','ñ':'12456',o:'135',p:'1234',q:'12345',r:'1235',s:'234',t:'2345',u:'136',v:'1236',w:'2456',x:'1346',y:'13456',z:'1356','á':'12356','é':'2346','í':'34','ó':'346','ú':'23456','ü':'1256'};
+const mk = d => [...d].reduce((a,x)=>a|BIT(+x),0);
+const LET = {}; for (const k in L) LET[mk(L[k])] = k;
+const DIG = {}; 'abcdefghij'.split('').forEach((ch,i)=>{ DIG[mk(L[ch])] = String((i+1)%10); });
+const PUN = {[mk('2')]:',',[mk('3')]:'.',[mk('23')]:';',[mk('25')]:':',[mk('26')]:'?',[mk('235')]:'!',[mk('236')]:'"',[mk('126')]:'(',[mk('345')]:')',[mk('36')]:'-',[mk('35')]:'*',[mk('5')]:'@'};
+const CAP = mk('46'), NUM = mk('3456');
+function translateLine(cells){
+  /* devuelve [{t, unk}] por celda; 0 = espacio */
+  const out = []; let num = false, cap = 0, open = {'?':false,'!':false,'"':false};
+  for (let i=0;i<cells.length;i++){
+    const c = cells[i];
+    if (c===0){ out.push({t:' '}); num = false; cap = 0; continue; }
+    if (c===NUM){ num = true; out.push({t:''}); continue; }
+    if (c===CAP){ cap = cells[i+1]===CAP ? 2 : (cap===2 ? 2 : 1); if (cells[i+1]===CAP){ out.push({t:''}); i++; } out.push({t:''}); continue; }
+    if (num && DIG[c]!==undefined){ out.push({t:DIG[c]}); continue; }
+    if (num && (c===mk('2') || c===mk('3')) && DIG[cells[i+1]]!==undefined){ out.push({t:c===mk('2')?',':'.'}); continue; }
+    /* interruptor (5) entre un número y una letra de la a a la j: 25cm */
+    if (c===mk('5') && out.length && /\d$/.test(out[out.length-1].t||'') && LET[cells[i+1]]!==undefined){ out.push({t:''}); num = false; continue; }
+    num = false;
+    if (LET[c]!==undefined){ let t = LET[c]; if (cap){ t = t.toUpperCase(); if (cap===1) cap = 0; } out.push({t}); continue; }
+    if (PUN[c]!==undefined){
+      let t = PUN[c];
+      if (t==='?'||t==='!'||t==='"'){ const prevBlank = i===0 || cells[i-1]===0; if (prevBlank && cells[i+1] && cells[i+1]!==0){ t = t==='?'?'¿':t==='!'?'¡':'“'; } else if (t==='"') t = '”'; }
+      out.push({t}); continue;
+    }
+    out.push({t:'¿?', unk:true});
+  }
+  return out;
+}
+function lineText(r){
+  const cells = grid[r].slice(); let e = cells.length; while (e>0 && cells[e-1]===0) e--;
+  return translateLine(cells.slice(0,e));
+}
+
+/* ---------- Lectura en voz alta (como en la Máquina Braille Virtual) ----------
+   Lee lo que dice la hoja en tinta, en orden de lectura, con la voz del navegador.
+   Un signo que no se reconoce se lee como «puntos …» para que se pueda corregir. */
+const SAYPUN = {'¿':'abre interrogación','¡':'abre exclamación','“':'abre comillas','”':'cierra comillas','(':'abre paréntesis',')':'cierra paréntesis','*':'asterisco','@':'arroba','-':'guion'};
+const dotsList = c => [1,2,3,4,5,6].filter(n=>c & BIT(n)).join(' ');
+function speakLine(r, check){
+  const cells = grid[r]; let e = cells.length; while (e>0 && cells[e-1]===0) e--;
+  const items = translateLine(cells.slice(0,e));
+  const t = items.map((it,i)=> it.unk ? ' (puntos '+dotsList(cells[i])+') ' : SAYPUN[it.t] ? ' '+SAYPUN[it.t]+' ' : it.t).join('')
+    .replace(/ +/g,' ').replace(/ ([,.;:?!])/g,'$1').trim();
+  return t ? sayable(t) + splitNote(r, check) : '';
+}
+
+/* ---------- Palabras partidas al final del renglón (como en la Máquina Braille Virtual) ----------
+   Si el renglón termina en guion (36) pegado a una letra y el siguiente empieza con letra, es una palabra partida:
+   al leer se dice la palabra completa («palabra partida: hermano»). Con F7 se avisa además si la división no respeta
+   las sílabas o deja una vocal sola. Si el renglón siguiente empieza también con guion, es una palabra compuesta
+   (teórico- / -práctico) partida por su guion. */
+const C36 = mk('36');
+function trimmed(r){ const a = grid[r]; let e = a.length; while (e>0 && a[e-1]===0) e--; return a.slice(0, e); }
+function lineSplit(r){
+  if (r<0 || r>=ROWS-1) return null;
+  const a = trimmed(r), b = trimmed(r+1);
+  if (a.length<2 || !b.length || a[a.length-1]!==C36 || a[a.length-2]===0 || a[a.length-2]===C36 || b[0]===0) return null;
+  let s = a.length-1; while (s>0 && a[s-1]!==0) s--;
+  let e = 0; while (e<b.length && b[e]!==0) e++;
+  const tx = items => items.map(it=>it.t||'').join('');
+  const tA = tx(translateLine(a).slice(s, a.length-1)), tB = tx(translateLine(b).slice(0, e));
+  const part1 = tA.replace(/^[^\p{L}]+/u,''); if (!part1 || !/^\p{L}+$/u.test(part1)) return null;
+  if (b[0]===C36){ const p2 = tB.replace(/^-/,'').match(/^\p{L}+/u); return p2 ? {kind:'compound', part1, part2:p2[0]} : null; }
+  const m2 = tB.match(/^\p{L}+/u); if (!m2) return null;
+  return {kind:'word', part1, part2:m2[0], word:part1+m2[0]};
+}
+/* Sílabas del castellano: posiciones donde se puede partir una palabra (las mismas reglas que la Máquina Braille Virtual) */
+function syllableBreaks(word){
+  const w = word.toLowerCase(), n = w.length, units = [];
+  for (let i=0;i<n;){
+    const two = w.slice(i,i+2);
+    if (two==='ch' || two==='ll' || two==='rr'){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    if ((two==='qu' || two==='gu') && /[eéií]/.test(w[i+2]||'')){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    const ch = w[i];
+    let t = /[aeoáéó]/.test(ch) ? 'S' : /[iuü]/.test(ch) ? 'W' : /[íú]/.test(ch) ? 'S' : 'C';
+    if (ch==='y' && (i===n-1 || !/[aeiouáéíóúü]/.test(w[i+1]||''))) t = i>0 && /[aeiouáéíóú]/.test(w[i-1]) ? 'W' : 'C';
+    units.push({s:ch, t, at:i}); i++;
+  }
+  const INSEP = /^(pr|br|tr|dr|cr|gr|fr|kr|pl|bl|cl|gl|fl|kl|tl)$/;
+  const isV = u => u && u.t!=='C';
+  const breaks = new Set();
+  for (let i=0;i+1<units.length;i++) if (isV(units[i]) && isV(units[i+1]) && units[i].t==='S' && units[i+1].t==='S') breaks.add(units[i+1].at);
+  let i = 0;
+  while (i<units.length){
+    if (!isV(units[i])){ i++; continue; }
+    let j = i+1; while (j<units.length && !isV(units[j])) j++;
+    if (j>=units.length) break;
+    const cons = units.slice(i+1, j), k = cons.length;
+    if (k===1) breaks.add(cons[0].at);
+    else if (k===2){ breaks.add(INSEP.test(cons[0].s+cons[1].s) ? cons[0].at : cons[1].at); if (cons[0].s+cons[1].s==='tl') breaks.add(cons[1].at); }
+    else if (k===3) breaks.add(INSEP.test(cons[1].s+cons[2].s) ? cons[1].at : cons[2].at);
+    else if (k>=4) breaks.add(cons[2].at);
+    i = j;
+  }
+  return breaks;
+}
+const PREFIX_OK = /^(des|sub|in|en|ex|inter|super|trans|nos|vos|bien|mal|con|post|pre|re|semi|sobre|tras|hiper|anti|auto)$/;
+function splitOk(word, k){
+  const a = word.slice(0,k), b = word.slice(k);
+  if (/^[aeiouáéíóú]$/i.test(a) || /^[aeiouáéíóú]$/i.test(b)) return 'no se deja una vocal sola al final ni al comienzo del renglón';
+  if (syllableBreaks(word).has(k) || PREFIX_OK.test(a.toLowerCase())) return '';
+  const parts = []; let last = 0; [...syllableBreaks(word)].sort((x,y)=>x-y).forEach(p=>{ parts.push(word.slice(last,p)); last = p; }); parts.push(word.slice(last));
+  return 'la división no respeta las sílabas ('+parts.join('-')+')';
+}
+function splitNote(r, check){
+  const s = lineSplit(r); if (!s) return '';
+  if (s.kind==='compound') return ', sigue en el renglón siguiente: '+s.part1+'-'+s.part2;
+  const why = check ? splitOk(s.word, s.part1.length) : '';
+  return ', palabra partida: '+s.word + (why ? '. Sugerencia: '+why : '');
+}
+/* ---------- El abecedario y las letras sueltas se deletrean ----------
+   La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
+   o un renglón de letras sueltas (a b c d…), se dice el nombre de cada letra: «a, be, ce, de…». */
+const ABC = 'abcdefghijklmnñopqrstuvwxyz';
+/* LSEP separa las letras deletreadas: la voz de la aplicación dice cada letra en su propia emisión (si no, algunas voces
+   toman «i.» o «u.» por una abreviatura y la juntan con la letra siguiente); para el lector de pantalla se cambia por un punto */
+const LSEP = '\u0002';
+const plain = t => String(t).replace(/\u0002/g, '. ');
+/* con tilde, para que ninguna voz lea «be» o «cu» como en inglés */
+const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pé',q:'cú',r:'erre',s:'ese',t:'té',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta',
+  'á':'a con tilde','é':'e con tilde','í':'i con tilde','ó':'o con tilde','ú':'u con tilde','ü':'u con diéresis'};
+/* las voces de Google leen «bé» como «b con tilde»: con ellas los nombres van sin tilde (al decirse cada letra aparte, no hace falta) */
+const LPLAIN = {'bé':'be','cé':'ce','dé':'de','gé':'ge','pé':'pe','cú':'cu','té':'te'};
+let testVoice = null;   /* la voz que se está probando en Ver › Voz y velocidad */
+const plainVoice = () => { const v = testVoice || (voice ? esVoice : null); return !!(v && /google/i.test(v.name)); };
+const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); let n = LNAME[l] || ch; if (plainVoice() && LPLAIN[n]) n = LPLAIN[n]; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
+/* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
+   el abecedario con un error (abcdfgh) y el profesor oye qué letra falta o está mal */
+function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
+  for (let i=1;i<l.length;i++){ const a = ABC.indexOf(l[i-1]), b = ABC.indexOf(l[i]); if (a>=0 && b===a+1) ok++; }
+  return ok===l.length-1 || (l.length>=5 && ok/(l.length-1)>=2/3); }
+const noVowel = w => w.length>=2 && !/[aeiouáéíóúü]/i.test(w);
+function sayable(text){
+  const words = text.match(/[a-záéíóúüñ]+/gi) || [];
+  /* renglón de letras sueltas (al menos tres): todas se deletrean */
+  /* \u0001 marca el punto que se añade tras un deletreo: se quita si ya sigue un signo o si es el final */
+  const tidy = t => t.replace(/\u0001(\s*)$/,'$1').replace(/\u0001(\s*[,.;:?!])/g,'$1').replace(/\u0001/g,'.');
+  if (words.length>=3 && words.every(w=>w.length===1)) return tidy(text.replace(/[a-záéíóúüñ]/gi, ch=>spell(ch)+'\u0001'));
+  return tidy(text.replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w)+'\u0001' : w));
+}
+let esVoice = null, readingAll = false;
+let voiceName = '', voiceRate = 1;      /* Ver › Voz y velocidad (se guarda en cada computadora) */
+function pickVoice(){
+  try{ const all = speechSynthesis.getVoices();
+    if (voiceName){ const v = all.find(v=>v.name===voiceName); if (v){ esVoice = v; return; } }
+    const vs = all.filter(v=>/^es/i.test(v.lang)); if (!vs.length) return;
+    const pref = ['es-PE','es-419','es-MX','es-US','es-CO','es-AR','es-CL','es-ES'];
+    vs.sort((a,b)=>{ const ia = pref.indexOf(a.lang.replace('_','-')), ib = pref.indexOf(b.lang.replace('_','-'));
+      return (ia<0?99:ia)-(ib<0?99:ib) || (b.localService?1:0)-(a.localService?1:0); });
+    esVoice = vs[0]; }catch(e){}
+}
+if ('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.addEventListener('voiceschanged', pickVoice); }catch(e){} }
+function utter(text){ const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : 'es-ES'; if (esVoice) u.voice = esVoice; u.rate = voiceRate; return u; }
+function stopReading(){ const was = readingAll; readingAll = false; try{ speechSynthesis.cancel(); }catch(e){} setReadBtns(); return was; }
+function setReadBtns(){ ['readAll','bReadAll'].forEach(id=>{ const b = $(id); if (!b) return;
+  b.firstChild.textContent = readingAll ? 'Detener lectura ' : (id==='readAll' ? 'Leer hoja ' : 'Leer hoja'); }); }
+function announce(text){ const el = $('sayLive'); el.textContent = ''; setTimeout(()=>{ el.textContent = plain(text); }, 60); }
+function speak(parts){
+  if (!voice){ announce(parts.join(' ')); return; }   /* announce cambia LSEP por un punto */
+  if (!('speechSynthesis' in window)){ flash('Este navegador no tiene voz: '+plain(parts.join(' ')), true); return; }
+  try{ const s = speechSynthesis; s.cancel(); readingAll = parts.length>1;
+    parts = parts.flatMap(t=>String(t).split(LSEP)).map(t=>t.trim()).filter(Boolean);
+    parts.forEach((t,k)=>{ const u = utter(t); if (k===parts.length-1){ u.onend = u.onerror = ()=>{ readingAll = false; setReadBtns(); }; } s.speak(u); });
+    setReadBtns();
+  }catch(e){ readingAll = false; setReadBtns(); }
+}
+/* Nombre de lo escrito en una ventanilla, según el renglón (mayúsculas, números, signos) */
+const NAMEP = Object.assign({',':'coma','.':'punto',';':'punto y coma',':':'dos puntos','?':'cierra interrogación','!':'cierra exclamación','"':'comillas'}, SAYPUN);
+function cellName(r, c){
+  const v = grid[r][c]; if (!v) return 'espacio';
+  if (v===CAP) return 'signo de mayúscula'; if (v===NUM) return 'signo de número';
+  const it = lineText(r)[c];
+  if (!it || it.unk) return 'puntos '+dotsList(v)+', signo no reconocido';
+  if (!it.t) return 'puntos '+dotsList(v);
+  if (NAMEP[it.t]) return NAMEP[it.t];
+  if (/\d/.test(it.t)) return it.t;
+  if (it.t!==it.t.toLowerCase()) return it.t.toLowerCase()+' mayúscula';
+  return it.t;
+}
+/* la palabra que termina justo antes de la ventanilla c */
+function wordBefore(r, c){ let s = c-1; while (s>=0 && grid[r][s]) s--; return lineText(r).slice(s+1, c).map((it,k)=>it.unk ? ' puntos '+dotsList(grid[r][s+1+k])+' ' : NAMEP[it.t] ? ' '+NAMEP[it.t]+' ' : it.t).join('').replace(/ +/g,' ').trim().replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w) : w); }
+function echo(text){ stopReading(); speak([text]); }
+/* ¿la voz de la aplicación está hablando? */
+function talking(){ try{ return voice && 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){ return false; } }
+function readLine(){
+  if (talking()){ stopReading(); flash('Lectura detenida'); return; }     // F7 otra vez (o Escape) la detiene
+  stopReading(); const t = speakLine(cur.r, true);
+  speak(['Renglón '+(cur.r+1)+': '+(t || 'vacío')]);
+}
+function readAll(){
+  if (stopReading()){ flash('Lectura detenida'); return; }     // el mismo botón (o F8) la detiene
+  const parts = []; for (let r=0;r<ROWS;r++){ const t = speakLine(r); if (t) parts.push('Renglón '+(r+1)+': '+t.replace(/[.…]$/,'')+'.'); }
+  if (!parts.length){ speak(['La hoja está en blanco']); return; }
+  if (voice) flash('Leyendo la hoja. F8 o Escape para detener'); speak(parts);
+}
+
+/* ---------- Dibujo ---------- */
+const slate = $('slate');
+/* En la regleta común, el lado de escritura muestra la hoja en espejo: la ventanilla de la izquierda en pantalla es
+   la última celda del renglón, y en cada ventanilla la columna izquierda tiene los puntos 4, 5 y 6. */
+function writingMirrored(){ return mode==='neg' && !flipped; }
+/* Las ventanillas se achican para que el renglón entero quepa en la pantalla (entre 30 y 46 px de ancho) */
+function fitCells(){
+  const avail = (document.querySelector('.scroller').clientWidth || 1200) - 36 - 30 - 8;
+  const cw = zoom>1 ? 46 : Math.max(30, Math.min(46, Math.floor((avail - 6*(COLS-1)) / COLS)));
+  slate.style.setProperty('--cw', cw+'px'); slate.style.setProperty('--ds', Math.max(11, Math.round(cw*0.35))+'px');
+}
+window.addEventListener('resize', ()=>fitCells());
+function render(){
+  fitCells(); syncPaper();
+  const mir = writingMirrored(), reading = mode==='pos' || flipped;
+  slate.classList.toggle('reading', flipped && mode==='neg');
+  slate.classList.toggle('nonum', !$('optNum').checked);
+  const showTr = $('optTr').checked && reading;
+  slate.innerHTML = '';
+  for (let r=0;r<ROWS;r++){
+    const row = document.createElement('div'); row.className = 'row'+(showTr?' show-tr':'');
+    if (!touchScreen) row.setAttribute('aria-hidden','true');   /* con NVDA o JAWS la regleta se maneja con el teclado y se oye la posición */
+    const tr = showTr ? lineText(r) : null;
+    const rn = document.createElement('span'); rn.className = 'rn'; rn.textContent = r+1; rn.setAttribute('aria-hidden','true');
+    if (!mir) row.appendChild(rn);
+    for (let v=0; v<COLS; v++){
+      const c = mir ? COLS-1-v : v;
+      const cell = document.createElement('div'); cell.className = 'cell';
+      cell.dataset.r = r; cell.dataset.c = c;
+      if (r===cur.r && c===cur.c && !(flipped && mode==='neg')) cell.classList.add('cur');
+      if (original && original[r][c]!==grid[r][c]) cell.classList.add('changed');
+      /* orden de la rejilla: fila a fila, columna izquierda y derecha */
+      const order = mir ? [4,1,5,2,6,3] : [1,4,2,5,3,6];
+      for (const n of order){
+        const d = document.createElement('button'); d.type = 'button'; d.className = 'dot'+((grid[r][c] & BIT(n))?' on':'');
+        d.dataset.n = n; d.tabIndex = -1;
+        d.setAttribute('aria-label', 'Renglón '+(r+1)+', celda '+(c+1)+', punto '+n+((grid[r][c]&BIT(n))?', marcado':''));
+        cell.appendChild(d);
+      }
+      if (tr && tr[c] && tr[c].t && tr[c].t!==' '){ const s = document.createElement('span'); s.className = 'tr'; s.textContent = tr[c].t; s.setAttribute('aria-hidden','true'); cell.appendChild(s); }
+      row.appendChild(cell);
+    }
+    if (mir) row.appendChild(rn);
+    slate.appendChild(row);
+  }
+  $('sideName').textContent = mode==='pos' ? 'Regleta de punto positivo' : flipped ? 'Lado de lectura (hoja volteada)' : 'Lado de escritura';
+  $('dirLbl').textContent = mode==='pos' || flipped ? 'se lee → de izquierda a derecha' : 'se escribe ← de derecha a izquierda';
+  $('sideHint').textContent = mode==='pos' ? 'Los puntos 1, 2 y 3 están a la izquierda. '+(touchScreen ? 'Toca' : 'Haz clic en')+' los agujeros para marcar los puntos.'
+    : flipped ? 'Así queda la hoja para leerla con los dedos. Vuelve a voltearla para seguir escribiendo.'
+    : 'En cada ventanilla, el punto 1 está arriba a la derecha. '+(touchScreen ? 'Toca' : 'Haz clic en')+' los agujeros para marcar los puntos.';
+  $('flip').textContent = flipped ? 'Volver al lado de escritura' : 'Voltear la hoja';
+  $('flip').setAttribute('aria-pressed', flipped); $('flip').hidden = mode==='pos';
+  $('mNeg').setAttribute('aria-pressed', mode==='neg'); $('mPos').setAttribute('aria-pressed', mode==='pos');
+  syncMenus(); renderBig();
+  $('genWrite').classList.toggle('now', writingMirrored()); $('genRead').classList.toggle('now', !writingMirrored());
+  $('sRow').textContent = cur.r+1; $('sCol').textContent = cur.c+1;
+  const dots = [1,2,3,4,5,6].filter(n=>grid[cur.r][cur.c] & BIT(n)); $('sDots').textContent = dots.length ? dots.join(' ') : '—';
+  renderSays(); renderReview(); persist();
+  if (document.activeElement!==slate) slate.setAttribute('aria-label', slateLabel());
+}
+function renderSays(){
+  const on = $('optTr').checked; $('saysPanel').hidden = !on; if (!on) return;
+  const box = $('says'); box.innerHTML = '';
+  let last = ROWS-1; while (last>0 && grid[last].every(x=>x===0)) last--;
+  for (let r=0;r<=last;r++){
+    lineText(r).forEach(it=>{ if (it.unk){ const s = document.createElement('span'); s.className = 'unk'; s.textContent = it.t; box.appendChild(s); } else box.appendChild(document.createTextNode(it.t)); });
+    if (r<last) box.appendChild(document.createTextNode('\n'));
+  }
+  if (grid.every(row=>row.every(x=>x===0))) box.textContent = 'La hoja está en blanco.';
+}
+
+/* ---------- Sonido del punzón ----------
+   Un clic breve hecho con Web Audio: seco y agudo al marcar un punto, más suave y grave al quitarlo,
+   para distinguir de oído una cosa de la otra. */
+let actx = null, noiseBuf = null;
+function audio(){
+  if (!actx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    actx = new AC();
+    noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate*0.08), actx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i=0; i<d.length; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 3); }
+  if (actx.state==='suspended') actx.resume();
+  return actx;
+}
+/* Respaldo: el mismo clic grabado como WAV y tocado con <audio>, que en iPhone y iPad funciona de forma más segura */
+function wavClick(on){
+  const sr = 22050, n = Math.floor(sr*0.07), pcm = new Int16Array(n); let lp = 0;
+  for (let i=0;i<n;i++){ const t = i/sr;
+    const nz = (Math.random()*2-1); lp += (nz-lp)*(on?0.75:0.35); const hp = on ? nz-lp : lp;   // ruido agudo o grave
+    const envN = Math.exp(-t/(on?0.007:0.012)), envT = Math.exp(-t/(on?0.010:0.013));
+    const f0 = on?1100:500, f1 = on?220:160, ph = 2*Math.PI*(f1*t + (f0-f1)*0.012*(1-Math.exp(-t/0.012)));
+    const v = hp*envN*(on?0.9:0.6) + Math.sin(ph)*envT*(on?0.45:0.3);
+    pcm[i] = Math.max(-1, Math.min(1, v))*32767; }
+  const buf = new ArrayBuffer(44 + n*2), dv = new DataView(buf), w = (o,str)=>{ for (let k=0;k<str.length;k++) dv.setUint8(o+k, str.charCodeAt(k)); };
+  w(0,'RIFF'); dv.setUint32(4, 36+n*2, true); w(8,'WAVE'); w(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,sr,true); dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,'data'); dv.setUint32(40,n*2,true);
+  new Int16Array(buf, 44).set(pcm);
+  const url = URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+  return Array.from({length:3}, ()=>{ const a = new Audio(url); a.preload = 'auto'; return a; });
+}
+let wavOn = null, wavOff = null, wavI = 0;
+function playWav(on){
+  try{ if (!wavOn){ wavOn = wavClick(true); wavOff = wavClick(false); }
+    const a = (on ? wavOn : wavOff)[wavI++ % 3]; a.currentTime = 0; const pr = a.play(); if (pr && pr.catch) pr.catch(()=>{}); }catch(e){}
+}
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function clickSound(on){
+  if (!sound) return;
+  if (iOS){ playWav(on); return; }                 // en iPhone y iPad, directamente con <audio>
+  try{
+    const ctx = audio(); if (!ctx || ctx.state!=='running'){ playWav(on); return; }
+    const t = ctx.currentTime + 0.001;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = on ? 3400 : 1300; bp.Q.value = on ? 1.4 : 0.8;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(on ? 1 : 0.55, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + (on ? 0.03 : 0.05));
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(t); src.stop(t + 0.08);
+    /* el golpe del punzón contra la hoja: un "toc" corto que baja de tono */
+    const o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(on ? 1100 : 500, t); o.frequency.exponentialRampToValueAtTime(on ? 220 : 160, t + 0.03);
+    g2.gain.setValueAtTime(on ? 0.4 : 0.25, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    o.connect(g2); g2.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+  }catch(e){}
+}
+/* los navegadores de celulares solo dejan sonar el audio después de un toque: se prepara en el primer gesto */
+/* en iPhone y iPad: que el clic suene aunque el interruptor de silencio esté activado (Safari 17 o posterior) */
+try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+/* con VoiceOver o TalkBack el doble toque llega como «click», sin pointerdown: también prepara el audio */
+['pointerdown','keydown','touchstart','touchend','click'].forEach(ev=>document.addEventListener(ev, ()=>{ if (sound && !iOS) try{ audio(); }catch(e){} }, {capture:true, passive:true}));
+
+/* ---------- Marcar puntos ---------- */
+function pushUndo(){ undoStack.push(JSON.stringify(grid)); if (undoStack.length>300) undoStack.shift(); }
+function toggle(r, c, n){
+  pushUndo(); grid[r][c] ^= BIT(n); cur = {r, c};
+  clickSound(!!(grid[r][c]&BIT(n)));
+  flash(((grid[r][c]&BIT(n)) ? 'Punto '+n+' marcado' : 'Punto '+n+' quitado'));
+  render();
+}
+
+/* ---------- Ubicación para el lector de pantalla (NVDA, JAWS, Narrador) ---------- */
+function cellSay(r, c){ return grid[r][c] ? cellName(r, c) : 'vacía'; }
+function posText(withRow){ return (withRow ? 'Renglón '+(cur.r+1)+', celda ' : 'Celda ')+(cur.c+1)+': '+cellSay(cur.r, cur.c); }
+function slateLabel(){
+  const side = mode==='pos' ? 'punto positivo' : flipped ? 'lado de lectura' : 'lado de escritura';
+  return 'Regleta, '+side+'. '+posText(true);
+}
+slate.addEventListener('blur', ()=>slate.setAttribute('aria-label', slateLabel()));
+/* lleva el foco a la regleta; si ya estaba ahí, dice la posición (si no, el lector la dice al recibir el foco) */
+function goSlate(hint){
+  closeMenus(); const was = document.activeElement===slate;
+  slate.setAttribute('aria-label', slateLabel()); try{ slate.focus({preventScroll:true}); }catch(e){} showCur();
+  if (was) announce(posText(true));
+  if (hint){ let typed = false; slate.addEventListener('keydown', ()=>{ typed = true; }, {once:true});
+    setTimeout(()=>{ if (!typed) announce('Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.'); }, 1800); }
+}
+slate.addEventListener('click', e=>{
+  const d = e.target.closest('.dot'), cell = e.target.closest('.cell');
+  if (!cell) return;
+  if (flipped && mode==='neg'){ flash('Estás en el lado de lectura: vuelve a voltear la hoja para escribir', true); return; }
+  if (!d){ cur = {r:+cell.dataset.r, c:+cell.dataset.c}; render(); return; }
+  toggle(+cell.dataset.r, +cell.dataset.c, +d.dataset.n);
+  slate.focus({preventScroll:true});
+});
+slate.addEventListener('keydown', e=>{
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (/^[1-6]$/.test(k)){
+    e.preventDefault();
+    if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return; }
+    toggle(cur.r, cur.c, +k); return;
+  }
+  /* las flechas siguen la pantalla: en el lado de escritura de la regleta común, la izquierda es la celda siguiente */
+  const mir = writingMirrored(), was = {r:cur.r, c:cur.c};
+  const go = (r, c, edge)=>{ e.preventDefault(); cur = {r:Math.max(0, Math.min(ROWS-1, r)), c:Math.max(0, Math.min(COLS-1, c))}; render();
+    if (cur.r===was.r && cur.c===was.c){ announce(edge+'. '+posText(false)); return; }
+    announce(posText(cur.r!==was.r)); };
+  if (k==='ArrowLeft') go(cur.r, cur.c + (mir?1:-1), mir ? 'Final del renglón' : 'Principio del renglón');
+  else if (k==='ArrowRight') go(cur.r, cur.c + (mir?-1:1), mir ? 'Principio del renglón' : 'Final del renglón');
+  else if (k==='ArrowUp') go(cur.r-1, cur.c, 'Primer renglón');
+  else if (k==='ArrowDown') go(cur.r+1, cur.c, 'Último renglón');
+  else if (k==='Home') go(cur.r, 0, 'Principio del renglón');
+  else if (k==='End') go(cur.r, COLS-1, 'Final del renglón');
+  else if (k==='Enter'){ go(cur.r+1, 0, 'Último renglón');
+    if (cur.r!==was.r){ const sp = lineSplit(was.r); if (sp) announce((sp.kind==='word' ? 'Palabra partida, sigue en este renglón. ' : 'Palabra compuesta partida: repite el guion al comienzo. ')+posText(true)); } }
+  else if (k===' '){   /* como en la ventanilla grande: dice la letra que quedó escrita, o la palabra al dejar un espacio */
+    let w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c);
+    /* al terminar la segunda parte de una palabra partida se dice la palabra completa */
+    if (!grid[cur.r][cur.c] && cur.c>0 && grid[cur.r].slice(0, cur.c).every(x=>x)){ const sp = lineSplit(cur.r-1); if (sp && sp.kind==='word') w = 'Palabra partida: '+sp.word; }
+    e.preventDefault(); if (cur.c>=COLS-1){ announce('Final del renglón. '+posText(false)); return; }
+    cur = {r:cur.r, c:cur.c+1}; render(); announce((w ? w+'. ' : '')+posText(false)); }
+  else if (k==='p' || k==='P'){ e.preventDefault(); announce(posText(true)); }
+  else if (k==='i' || k==='I'){ e.preventDefault(); if (e.shiftKey) insertRow(); else insertCells(1); }
+  else if (k==='Backspace' || k==='Delete'){ e.preventDefault(); if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } }
+});
+/* Edición › Insertar: deja cajetines o un renglón en blanco y corre lo escrito hacia adelante.
+   No se pierde nada: si lo que se correría no cabe en el renglón (o en la hoja), no se inserta y se avisa. */
+const plural = (n, uno, varios) => n===1 ? uno : n+' '+varios;
+function canWrite(){ if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return false; } return true; }
+function freeAtEnd(r){ let n = 0; for (let c=COLS-1; c>=0 && !grid[r][c]; c--) n++; return n; }
+function insertCells(n){
+  if (!canWrite()) return;
+  const row = grid[cur.r], free = freeAtEnd(cur.r), used = COLS - free;
+  if (cur.c >= used){ flash('Desde aquí el renglón ya está en blanco: no hace falta insertar'); return; }
+  if (n > free){
+    flash(free ? 'No hay espacio: al final del renglón solo '+(free===1 ? 'queda 1 cajetín libre' : 'quedan '+free+' cajetines libres')+'. Inserta un renglón en blanco o borra algo antes.'
+               : 'No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.', true);
+    return;
+  }
+  pushUndo(); row.splice(cur.c, 0, ...Array(n).fill(0)); row.length = COLS;
+  render(); flash(plural(n, 'Cajetín en blanco insertado', 'cajetines en blanco insertados')+'. '+posText(false));
+}
+function insertRow(){
+  if (!canWrite()) return;
+  if (grid[ROWS-1].some(x=>x)){ flash('No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).', true); return; }
+  pushUndo(); grid.splice(cur.r, 0, Array(COLS).fill(0)); grid.length = ROWS; cur = {r:cur.r, c:0};
+  render(); flash('Renglón en blanco insertado. '+posText(true));
+}
+$('dlgIns').addEventListener('close', ()=>{
+  const d = $('dlgIns'); setTimeout(()=>{ backToSlate(); if (d.returnValue==='ok') insertCells(+$('insN').value); }, 0);
+});
+function openInsert(){
+  if (!canWrite()) return;
+  const sel = $('insN'), max = Math.max(1, COLS-1); sel.innerHTML = '';
+  for (let i=1; i<=max; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); }
+  sel.value = '1'; openDialog($('dlgIns'));
+}
+function undo(){ const s = undoStack.pop(); if (!s){ flash('No hay nada que deshacer', true); return; } grid = JSON.parse(s); flash('Deshecho'); render(); }
+$('undo').onclick = undo;
+
+let flashT = 0;
+function flash(t, err){ const m = $('msg'); m.textContent = t; m.classList.toggle('err', !!err); clearTimeout(flashT); flashT = setTimeout(()=>{ m.textContent = ''; }, 3500); }
+
+/* ---------- Modo, volteo, tamaño, opciones ---------- */
+$('mNeg').onclick = ()=>{ mode = 'neg'; render(); };
+$('mPos').onclick = ()=>{ mode = 'pos'; flipped = false; render(); };
+$('flip').onclick = ()=>{ flipped = !flipped; render(); };
+$('paper').onchange = ()=>{ const k = $('paper').value; if (!PAPERS[k]) return; pushUndo(); resize(PAPERS[k][0], PAPERS[k][1]); $('cols').value = COLS; $('rows').value = ROWS; render(); flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones'); };
+$('optNum').onchange = render; $('optTr').onchange = render;
+$('clear').onclick = ()=>{ $('confirmClear').hidden = false; $('clearNo').focus(); };
+$('clearNo').addEventListener('click', ()=>slate.focus({preventScroll:true}));
+$('clearYes').addEventListener('click', ()=>slate.focus({preventScroll:true}));
+$('clearNo').onclick = ()=>{ $('confirmClear').hidden = true; };
+$('clearYes').onclick = ()=>{ pushUndo(); grid = blank(); cur = {r:0,c:0}; $('confirmClear').hidden = true; flash('Hoja borrada (Control + Z para recuperarla)'); render(); };
+
+/* ---------- Guardar ---------- */
+const BRF_ASCII = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+function usedLines(){ let last = ROWS-1; while (last>0 && grid[last].every(x=>x===0)) last--; return grid.slice(0, last+1).map(row=>{ let e = row.length; while (e>0 && row[e-1]===0) e--; return row.slice(0,e); }); }
+const toUnicode = () => usedLines().map(l=>l.map(c=>String.fromCharCode(0x2800+c)).join('')).join('\n') + '\n';
+const toBRF = () => usedLines().map(l=>l.map(c=>BRF_ASCII[c]).join('')).join('\r\n') + '\r\n';
+/* Formato de la Máquina Braille Virtual (.mbv): un JSON con cada renglón en braille Unicode.
+   Lo que es propio de la regleta (tipo de regleta, celdas y renglones) va aparte, en «regleta»; la máquina lo ignora. */
+function toMBV(name){
+  const lines = usedLines(), U = l => l.map(c=>String.fromCharCode(0x2800+c)).join('');
+  const o = {formato:'maquina-braille-virtual', version:1, titulo:name||'', signografia:'integral',
+    signografias: lines.map(()=>'integral'), ancho: COLS, lineasPorHoja: ROWS, orientacion:'vertical', papel:'custom',
+    guardado: new Date().toISOString(), lineas: lines.map(U),
+    regleta: {regleta: mode==='pos' ? 'punto positivo' : 'común', celdas: COLS, renglones: ROWS,
+      alumno: $('student').value.trim(), ejercicio: $('exercise').value.trim()}};
+  if (COLS<20 || COLS>48) delete o.ancho;            // la máquina admite de 20 a 48 celdas por línea
+  if (ROWS<15 || ROWS>40) delete o.lineasPorHoja;
+  return JSON.stringify(o, null, 1);
+}
+/* Cambios sin guardar: la hoja no está en blanco y es distinta de la última que se guardó o abrió */
+let savedSig = '';
+const sheetSig = () => JSON.stringify(usedLines());
+const isDirty = () => grid.some(r=>r.some(Boolean)) && sheetSig()!==savedSig;
+function markSaved(){ savedSig = sheetSig(); }
+async function saveWork(suffix){
+  if (empty()) return false;
+  await dlReady;
+  const base = baseName(suffix||'');
+  const ok = await offer(base + (dl ? '.mbv.json' : '.mbv'), toMBV(base));   // dentro de Claude el visor no admite .mbv
+  if (ok) markSaved();
+  return ok;
+}
+function baseName(suffix){
+  const clean = s => s.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').slice(0,60);
+  const parts = [clean($('student').value), clean($('exercise').value)].filter(Boolean);
+  const d = new Date(), p2 = n => String(n).padStart(2,'0');
+  return (parts.length ? parts.join(' - ') : 'Regleta braille '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())) + (suffix||'');
+}
+let dl = null; const dlReady = (async()=>{ try{ if (window.claude && claude.use) dl = await claude.use('downloads'); }catch(e){ dl = null; } })();
+async function offer(name, data){
+  await dlReady;
+  if (dl){
+    try{ await dl.save({filename:name, data}); flash('Guardado: '+name); return true; }
+    catch(e){ if (e && e.code==='declined') flash('No se guardó', true); else flash('No se pudo guardar aquí ('+(e && e.code || 'error')+')', true); }
+    return false;
+  }
+  try{
+    const blob = data instanceof Blob ? data : new Blob([data], {type: name.endsWith('.txt') ? 'text/plain;charset=utf-8' : 'application/octet-stream'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000); flash('Guardado: '+name); return true;
+  }catch(e){ flash('No se pudo guardar', true); return false; }
+}
+function empty(){ if (grid.every(r=>r.every(x=>x===0))){ flash('La hoja está en blanco: no hay nada que guardar', true); return true; } return false; }
+/* Zip sin compresión de un solo archivo (dentro de Claude no se pueden descargar .brf sueltos) */
+const CRC = (()=>{ const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (const x of b) c = CRC[(c^x)&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+function zip1(name, data){
+  const enc = new TextEncoder(), nm = enc.encode(name), crc = crc32(data), d = new Date();
+  const time = (d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date = ((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const loc = new DataView(new ArrayBuffer(30)); loc.setUint32(0,0x04034b50,true); loc.setUint16(4,20,true); loc.setUint16(6,0x0800,true); loc.setUint16(10,time,true); loc.setUint16(12,date,true); loc.setUint32(14,crc,true); loc.setUint32(18,data.length,true); loc.setUint32(22,data.length,true); loc.setUint16(26,nm.length,true);
+  const cen = new DataView(new ArrayBuffer(46)); cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true); cen.setUint16(8,0x0800,true); cen.setUint16(12,time,true); cen.setUint16(14,date,true); cen.setUint32(16,crc,true); cen.setUint32(20,data.length,true); cen.setUint32(24,data.length,true); cen.setUint16(28,nm.length,true);
+  const end = new DataView(new ArrayBuffer(22)); end.setUint32(0,0x06054b50,true); end.setUint16(8,1,true); end.setUint16(10,1,true); end.setUint32(12,46+nm.length,true); end.setUint32(16,30+nm.length+data.length,true);
+  return new Blob([loc, nm, data, cen, nm, end], {type:'application/zip'});
+}
+$('saveTxt').onclick = ()=>{ if (!empty()) offer(baseName('.txt'), toUnicode()); };
+$('saveBtn').onclick = ()=>saveWork();
+$('saveBrf').onclick = async ()=>{
+  if (empty()) return;
+  const bytes = new Uint8Array([...toBRF()].map(ch=>ch.charCodeAt(0)));
+  await dlReady;
+  if (dl) offer(baseName('.zip'), zip1(baseName('.brf'), bytes)); else offer(baseName('.brf'), new Blob([bytes], {type:'application/octet-stream'}));
+};
+
+/* ---------- Abrir (el docente revisa) ---------- */
+function openWork(){ if (isDirty()){ openDialog($('dlgOpenWarn')); return; } $('fileIn').click(); }
+$('openBtn').onclick = openWork;
+$('dlgOpenWarn').addEventListener('close', async ()=>{
+  const v = $('dlgOpenWarn').returnValue; $('dlgOpenWarn').returnValue = '';
+  if (v==='yes'){ if (await saveWork()) $('fileIn').click(); else backToSlate(); }
+  else if (v==='no') $('fileIn').click();
+  else backToSlate();
+});
+/* Trabajo de la Máquina Braille Virtual (.mbv) o de la regleta: devuelve los renglones y el tamaño, o null */
+function parseMBV(text){
+  let o; try{ o = JSON.parse(text); }catch(e){ return null; }
+  if (!o || (o.formato!=='maquina-braille-virtual' && o.formato!=='perkins-virtual') || !Array.isArray(o.lineas)) return null;
+  const lines = o.lineas.map(l=>[...String(l)].map(ch=>{ const k = ch.charCodeAt(0); return k>=0x2800 && k<=0x283F ? k-0x2800 : 0; }));
+  const g = o.regleta || {};
+  return {lines, cols: +g.celdas || +o.ancho || 0, rows: +g.renglones || +o.lineasPorHoja || 0,
+    mode: g.regleta==='punto positivo' ? 'pos' : g.regleta==='común' ? 'neg' : null, student: g.alumno, exercise: g.ejercicio};
+}
+function unzipFirst(buf){
+  const v = new DataView(buf); if (v.getUint32(0,true)!==0x04034b50) return null;
+  const method = v.getUint16(8,true), size = v.getUint32(18,true), nl = v.getUint16(26,true), xl = v.getUint16(28,true);
+  if (method!==0) return null;
+  return new Uint8Array(buf, 30+nl+xl, size);
+}
+function parse(text){
+  const lines = text.replace(/\r\n?/g,'\n').replace(/\f/g,'\n').split('\n');
+  while (lines.length && !lines[lines.length-1].trim()) lines.pop();
+  if (!lines.length) return null;
+  if (/[⠀-⠿]/.test(text)){
+    return lines.map(l=>[...l.replace(/\s+$/,'')].map(ch=>{ const k = ch.charCodeAt(0); return k>=0x2800 && k<=0x283F ? k-0x2800 : 0; }));
+  }
+  const out = [];
+  for (const l of lines){
+    const row = [];
+    for (const ch of l.replace(/\s+$/,'')){ let k = ch.charCodeAt(0); if (k>=0x60 && k<=0x7e) k -= 0x20; const i = BRF_ASCII.indexOf(String.fromCharCode(k)); if (i<0) return null; row.push(i); }
+    out.push(row);
+  }
+  return out;
+}
+$('fileIn').onchange = async ()=>{
+  const f = $('fileIn').files[0]; $('fileIn').value = ''; if (!f) return;
+  let text = '';
+  try{
+    if (/\.zip$/i.test(f.name)){ const b = unzipFirst(await f.arrayBuffer()); if (!b) throw 0; text = String.fromCharCode(...b); }
+    else text = await f.text();
+  }catch(e){ flash('No se pudo leer el archivo', true); return; }
+  const mbv = parseMBV(text);
+  const lines = mbv ? mbv.lines : parse(text);
+  if (!lines){ flash('El archivo no es un trabajo de la regleta o de la Máquina Braille Virtual, ni braille Unicode o BRF', true); return; }
+  const cols = Math.max(mbv && mbv.cols>=10 && mbv.cols<=48 ? mbv.cols : COLS, ...lines.map(l=>l.length)),
+        rows = Math.max(mbv && mbv.rows>=4 && mbv.rows<=40 ? mbv.rows : 0, lines.length, 4);
+  COLS = cols; ROWS = rows;
+  grid = Array.from({length:rows}, (_,r)=>Array.from({length:cols}, (_,c)=> (lines[r] && lines[r][c]) || 0));
+  original = grid.map(r=>r.slice()); undoStack.length = 0;
+  ensureOption($('cols'), cols); ensureOption($('rows'), rows); $('cols').value = cols; $('rows').value = rows;
+  const m = f.name.replace(/(\.(mbv|pks))?\.(mbv|pks|json|txt|brf|brl|zip)$/i,'').replace(/ \(corregido\)$/,'').split(' - ');
+  $('student').value = (mbv && mbv.student) || m[0] || ''; $('exercise').value = (mbv && mbv.exercise) || m.slice(1).join(' - ');
+  if (mbv && mbv.mode) mode = mbv.mode;
+  markSaved();
+  flipped = mode==='neg'; cur = {r:0,c:0};
+  $('optTr').checked = true;
+  flash('Abierto: '+f.name+'. Se muestra el lado de lectura.');
+  render();
+};
+function ensureOption(sel, n){ if (![...sel.options].some(o=>+o.value===n)){ const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); } }
+
+/* Revisión: lista de ventanillas cambiadas respecto del archivo del estudiante */
+const U = c => String.fromCharCode(0x2800+c);
+const dotsTxt = c => c ? 'puntos '+[1,2,3,4,5,6].filter(n=>c&BIT(n)).join(' ') : 'en blanco';
+const name1 = c => c===0 ? 'espacio' : LET[c] ? '«'+LET[c]+'»' : PUN[c] ? '«'+PUN[c]+'»' : c===CAP ? 'mayúscula' : c===NUM ? 'signo de número' : 'signo no reconocido';
+function changes(){
+  const out = []; if (!original) return out;
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) if (original[r][c]!==grid[r][c]) out.push({r, c, a:original[r][c], b:grid[r][c]});
+  return out;
+}
+function renderReview(){
+  const p = $('reviewPanel'); p.hidden = !original; if (!original) return;
+  const ch = changes(), list = $('revList'); list.innerHTML = '';
+  $('revInfo').textContent = ch.length ? ch.length+(ch.length===1?' corrección':' correcciones')+'. Las ventanillas corregidas se ven en naranja.' : 'Trabajo abierto para revisar. Corrige los puntos en el lado de escritura o con Punto positivo; cada corrección aparece aquí.';
+  ch.forEach(x=>{ const li = document.createElement('li');
+    li.innerHTML = 'Renglón '+(x.r+1)+', celda '+(x.c+1)+': escribió <span class="cells-inline">'+U(x.a)+'</span> ('+name1(x.a)+', '+dotsTxt(x.a)+'); va <span class="cells-inline">'+U(x.b)+'</span> ('+name1(x.b)+', '+dotsTxt(x.b)+').';
+    list.appendChild(li); });
+}
+function reviewText(){
+  const ch = changes(); const who = baseName('');
+  if (!ch.length) return 'Revisión de «'+who+'»: sin correcciones.';
+  return 'Revisión de «'+who+'»\n' + ch.map((x,i)=>(i+1)+'. Renglón '+(x.r+1)+', celda '+(x.c+1)+': escribió '+U(x.a)+' ('+name1(x.a)+', '+dotsTxt(x.a)+'); va '+U(x.b)+' ('+name1(x.b)+', '+dotsTxt(x.b)+').').join('\n');
+}
+$('copyRev').onclick = async ()=>{
+  const t = reviewText();
+  try{ await navigator.clipboard.writeText(t); flash('Correcciones copiadas'); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); flash('Correcciones copiadas'); }catch(_){ flash('No se pudo copiar', true); } ta.remove(); }
+};
+$('saveRev').onclick = ()=>saveWork(' (corregido)');
+
+
+/* ---------- Barra de menús (como en la Máquina Braille Virtual) ----------
+   F10 o Alt + A/E/V/H/Y la abren; flechas para recorrer, Intro para elegir, Escape vuelve a la regleta. */
+const TOPS = [...document.querySelectorAll('#menubar .mb')];
+const menuOf = top => $(top.getAttribute('aria-controls'));
+const itemsOf = menu => [...menu.querySelectorAll('[role^="menuitem"]')].filter(b=>!b.closest('li').hidden);
+const ACCEL = {KeyA:'mbFile', KeyE:'mbEdit', KeyV:'mbView', KeyH:'mbSheet', KeyY:'mbHelp'};
+function focusTop(top){ TOPS.forEach(t=>t.tabIndex = t===top ? 0 : -1); top.focus(); }
+function closeMenus(){ TOPS.forEach(t=>{ t.setAttribute('aria-expanded','false'); menuOf(t).hidden = true; }); }
+function openMenu(top, which){
+  closeMenus(); TOPS.forEach(t=>t.tabIndex = t===top ? 0 : -1);
+  top.setAttribute('aria-expanded','true'); const menu = menuOf(top); menu.hidden = false;
+  const items = itemsOf(menu); (which==='last' ? items[items.length-1] : items[0]).focus();
+}
+function backToSlate(){ try{ slate.focus({preventScroll:true}); }catch(e){} }
+function setCheck(cmd, on, radio){ const b = document.querySelector('[data-cmd="'+cmd+'"]'); if (!b) return; b.setAttribute('aria-checked', !!on); b.querySelector('.ck').textContent = on ? (radio ? '●' : '✓') : ''; }
+function syncMenus(){
+  setCheck('flip', flipped); setCheck('optTr', $('optTr').checked); setCheck('optNum', $('optNum').checked); setCheck('contrast', contrast); setCheck('bigCell', bigOn()); setCheck('sound', sound); setCheck('voice', voice);
+  setCheck('modeNeg', mode==='neg', 1); setCheck('modePos', mode==='pos', 1);
+  const k = Object.keys(PAPERS).find(k=>PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS);
+  setCheck('paperA4', k==='a4', 1); setCheck('paperA4w', k==='a4w', 1); setCheck('paperCurso', k==='curso', 1); setCheck('paperCustom', !k, 1);
+  const cu = document.querySelector('[data-cmd="paperCustom"]'); cu.lastChild.textContent = k ? 'Tamaño personalizado…' : 'Tamaño personalizado: '+COLS+' × '+ROWS+'…';
+  document.querySelector('[data-cmd="flip"]').closest('li').hidden = mode==='pos';
+  document.querySelector('[data-cmd="saveRev"]').closest('li').hidden = !original;
+  document.querySelector('[data-cmd="copyRev"]').closest('li').hidden = !original;
+  $('sepRev').hidden = !original;
+}
+function setPaper(k){
+  if (PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS){ flash('La hoja ya es de '+COLS+' celdas por '+ROWS+' renglones'); return; }
+  pushUndo(); resize(PAPERS[k][0], PAPERS[k][1]); $('cols').value = COLS; $('rows').value = ROWS; render(); persist();
+  flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones');
+}
+function openDialog(d){ closeMenus(); try{ d.showModal(); }catch(e){ d.setAttribute('open',''); } }
+$('dlgSize').addEventListener('close', ()=>{
+  const d = $('dlgSize');
+  if (d.returnValue==='ok'){ const c = +$('cols').value, r = +$('rows').value;
+    if (c!==COLS || r!==ROWS){ pushUndo(); resize(c, r); render(); persist(); flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones'); } }
+  else { $('cols').value = COLS; $('rows').value = ROWS; }
+  setTimeout(backToSlate, 0);
+});
+function fillVoices(){
+  const sel = $('vSel'); sel.innerHTML = ''; let all = [];
+  try{ all = speechSynthesis.getVoices(); }catch(e){}
+  const es = all.filter(v=>/^es/i.test(v.lang)), other = all.filter(v=>!/^es/i.test(v.lang));
+  const add = (v, grp)=>{ const o = document.createElement('option'); o.value = v.name; o.textContent = v.name.replace(/^Microsoft /,'')+' ('+v.lang+')'; grp.appendChild(o); };
+  const g1 = document.createElement('optgroup'); g1.label = 'En español'; es.forEach(v=>add(v, g1));
+  if (es.length) sel.appendChild(g1); else { const o = document.createElement('option'); o.value = ''; o.textContent = 'No hay voces en español en esta computadora'; sel.appendChild(o); }
+  const g2 = document.createElement('optgroup'); g2.label = 'Otros idiomas (pronuncian mal el español)'; other.forEach(v=>add(v, g2)); if (other.length) sel.appendChild(g2);
+  sel.value = esVoice ? esVoice.name : (es[0] ? es[0].name : '');
+}
+$('vTest').addEventListener('click', ()=>{
+  try{ const v = speechSynthesis.getVoices().find(v=>v.name===$('vSel').value); speechSynthesis.cancel();
+    testVoice = v || null; const txt = sayable('abcdefghij pq uv. Hola, me llamo Ana.'); testVoice = null;
+    txt.split(LSEP).forEach(t=>{ const u = new SpeechSynthesisUtterance(t.trim());
+      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES'; u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }); }catch(e){ flash('Este navegador no tiene voz', true); }
+});
+$('dlgVoice').addEventListener('close', ()=>{
+  if ($('dlgVoice').returnValue==='ok'){
+    voiceName = $('vSel').value; voiceRate = +$('vRate').value || 1; pickVoice(); savePrefs();
+    flash('Voz: '+(esVoice ? esVoice.name.replace(/^Microsoft /,'') : 'la del navegador')+', velocidad '+$('vRate').selectedOptions[0].textContent.toLowerCase());
+  }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  setTimeout(backToSlate, 0);
+});
+['dlgHelp','dlgKeys','dlgAbout'].forEach(id=>$(id).addEventListener('close', ()=>setTimeout(backToSlate, 0)));
+function clickBtn(id){ $(id).click(); }
+const COMMANDS = {
+  new: ()=>clickBtn('clear'), open: ()=>openWork(), save: ()=>saveWork(), exit: ()=>exitApp(), saveTxt: ()=>clickBtn('saveTxt'), saveBrf: ()=>clickBtn('saveBrf'),
+  saveRev: ()=>clickBtn('saveRev'), copyRev: ()=>clickBtn('copyRev'),
+  mbv: ()=>{ location.href = 'https://tecnologia-accesible.github.io/maquina-braille/'; },
+  undo, insCell: ()=>insertCells(1), insCells: ()=>openInsert(), insRow: ()=>insertRow(),
+  clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } else flash('La ventanilla ya está vacía'); },
+  flip: ()=>{ if (mode==='pos'){ flash('Con punto positivo no hace falta voltear la hoja'); return; } clickBtn('flip'); flash(flipped ? 'Lado de lectura' : 'Lado de escritura'); },
+  optTr: ()=>{ $('optTr').checked = !$('optTr').checked; render(); flash($('optTr').checked ? (flipped||mode==='pos' ? 'Se muestra lo que dice' : 'Lo que dice se muestra al voltear la hoja') : 'No se muestra lo que dice'); },
+  optNum: ()=>{ $('optNum').checked = !$('optNum').checked; render(); persist(); },
+  bigCell: ()=>{ bigPref = !bigOn(); savePrefs(); render(); flash(bigOn() ? 'Ventanilla grande activada' : 'Ventanilla grande desactivada'); },
+  sound: ()=>{ sound = !sound; savePrefs(); syncMenus(); if (sound) clickSound(true); flash(sound ? 'Sonido de los puntos activado' : 'Sonido de los puntos desactivado'); },
+  readLine: ()=>readLine(), readAll: ()=>readAll(),
+  voicePick: ()=>{ fillVoices(); $('vRate').value = String(voiceRate); openDialog($('dlgVoice')); },
+  voice: ()=>{ voice = !voice; if (!voice) stopReading(); savePrefs(); syncMenus(); flash(voice ? 'Voz de la aplicación activada' : 'Voz de la aplicación desactivada: el texto lo leerá tu lector de pantalla'); },
+  contrast: ()=>toggleContrast(), zoomIn: ()=>setZoom(+1), zoomOut: ()=>setZoom(-1), zoomReset: ()=>setZoom(0),
+  modeNeg: ()=>{ clickBtn('mNeg'); persist(); flash('Regleta común'); }, modePos: ()=>{ clickBtn('mPos'); persist(); flash('Regleta de punto positivo'); },
+  paperA4: ()=>setPaper('a4'), paperA4w: ()=>setPaper('a4w'), paperCurso: ()=>setPaper('curso'),
+  paperCustom: ()=>{ $('cols').value = COLS; $('rows').value = ROWS; openDialog($('dlgSize')); },
+  help: ()=>{ openDialog($('dlgHelp')); $('dlgHelp').scrollTop = 0; },
+  signs: ()=>{ openDialog($('dlgHelp')); setTimeout(()=>{ const h = $('hSigns'); h.focus(); h.scrollIntoView({block:'start'}); }, 0); }, keys: ()=>openDialog($('dlgKeys')), about: ()=>openDialog($('dlgAbout'))
+};
+const OPENS = {insCells:1, voicePick:1, signs:1, new:1, open:1, exit:1, paperCustom:1, help:1, keys:1, about:1, mbv:1};
+function runCmd(cmd){ closeMenus(); if (!OPENS[cmd]) backToSlate(); COMMANDS[cmd](); }
+TOPS.forEach((top, i)=>{
+  top.addEventListener('click', ()=>{ top.getAttribute('aria-expanded')==='true' ? (closeMenus(), focusTop(top)) : openMenu(top, 'first'); });
+  top.addEventListener('keydown', e=>{
+    const k = e.key;
+    if (k==='ArrowRight' || k==='ArrowLeft'){ e.preventDefault(); focusTop(TOPS[(i + (k==='ArrowRight'?1:-1) + TOPS.length) % TOPS.length]); }
+    else if (k==='ArrowDown' || k==='Enter' || k===' '){ e.preventDefault(); openMenu(top, 'first'); }
+    else if (k==='ArrowUp'){ e.preventDefault(); openMenu(top, 'last'); }
+    else if (k==='Home'){ e.preventDefault(); focusTop(TOPS[0]); }
+    else if (k==='End'){ e.preventDefault(); focusTop(TOPS[TOPS.length-1]); }
+    else if (k==='Escape'){ e.preventDefault(); closeMenus(); backToSlate(); }
+  });
+  const menu = menuOf(top);
+  menu.addEventListener('keydown', e=>{
+    const items = itemsOf(menu), at = items.indexOf(document.activeElement), k = e.key;
+    if (k==='ArrowDown'){ e.preventDefault(); items[(at+1) % items.length].focus(); }
+    else if (k==='ArrowUp'){ e.preventDefault(); items[(at-1+items.length) % items.length].focus(); }
+    else if (k==='Home'){ e.preventDefault(); items[0].focus(); }
+    else if (k==='End'){ e.preventDefault(); items[items.length-1].focus(); }
+    else if (k==='ArrowRight' || k==='ArrowLeft'){ e.preventDefault(); openMenu(TOPS[(i + (k==='ArrowRight'?1:-1) + TOPS.length) % TOPS.length], 'first'); }
+    else if (k==='Escape'){ e.preventDefault(); e.stopPropagation(); closeMenus(); focusTop(top); }
+    else if (k==='Tab'){ e.preventDefault(); closeMenus(); backToSlate(); }
+    else if (k==='Enter' || k===' '){ e.preventDefault(); const it = items[at]; if (it) runCmd(it.dataset.cmd); }
+    else if (k.length===1 && /\S/.test(k) && !e.ctrlKey && !e.altKey && !e.metaKey){      // la primera letra salta a la opción
+      e.preventDefault(); const L = k.toLowerCase();
+      const order = items.slice(at+1).concat(items.slice(0, at+1));
+      const hit = order.find(b=>b.textContent.trim().toLowerCase().startsWith(L)); if (hit) hit.focus(); }
+  });
+  menu.addEventListener('click', e=>{ const b = e.target.closest('[data-cmd]'); if (b) runCmd(b.dataset.cmd); });
+});
+document.addEventListener('pointerdown', e=>{ if (!e.target.closest('#menubar')) closeMenus(); }, true);
+$('menubar').addEventListener('focusout', e=>{ if (!$('menubar').contains(e.relatedTarget)) setTimeout(()=>{ if (!$('menubar').contains(document.activeElement)) closeMenus(); }, 0); });
+
+/* Ver › Fondo oscuro y letras blancas, y zoom de 100 % a 200 % (agranda toda la aplicación, como en la Máquina Braille Virtual) */
+const PREFS = 'regleta-virtual-prefs';
+function savePrefs(){ try{ localStorage.setItem(PREFS, JSON.stringify({contrast, zoom, big:bigPref, sound, voice, voiceName, voiceRate})); }catch(e){} }
+function applyContrast(){ if (contrast) document.documentElement.setAttribute('data-contrast','hc'); else document.documentElement.removeAttribute('data-contrast'); setCheck('contrast', contrast); }
+function toggleContrast(){ contrast = !contrast; applyContrast(); savePrefs(); flash(contrast ? 'Fondo oscuro y letras blancas' : 'Colores normales'); }
+function applyZoom(){
+  const app = document.querySelector('.app'), pct = Math.round(zoom*100)+' %';
+  app.style.setProperty('--z', zoom);
+  $('zoomLbl').textContent = zoom===1 ? 'Zoom normal (100 %)' : 'Zoom normal (ahora '+pct+')';
+  fitCells(); showCur();
+}
+function showCur(){ const c = slate.querySelector('.cell.cur'); if (c) try{ c.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){} }
+function setZoom(dir){
+  const z = dir===0 ? 1 : Math.round((zoom + dir*0.1)*10)/10;
+  if (z>2){ flash('Zoom máximo: 200 %'); return; }
+  if (z<1){ flash('Zoom normal: 100 %'); return; }
+  zoom = z; applyZoom(); savePrefs(); flash('Zoom '+Math.round(zoom*100)+' %');
+}
+try{ const pr = JSON.parse(localStorage.getItem(PREFS)||'null'); if (pr){ if (typeof pr.big==='boolean') bigPref = pr.big; contrast = !!pr.contrast; sound = pr.sound!==false; voice = pr.voice!==false; voiceName = pr.voiceName || ''; voiceRate = Math.min(1.5, Math.max(0.5, +pr.voiceRate || 1)); try{ pickVoice(); }catch(e){} zoom = Math.min(2, Math.max(1, +pr.zoom||1)); } }catch(e){}
+applyContrast(); applyZoom();
+/* en la computadora, la regleta empieza con el foco para escribir con el teclado enseguida */
+if (!touchScreen){
+  slate.setAttribute('aria-label', slateLabel());
+  setTimeout(()=>{ try{ slate.focus({preventScroll:true}); }catch(e){} }, 0);
+  /* NVDA termina de cargar la página un poco después: se vuelve a poner el foco y se dice la posición */
+  window.addEventListener('load', ()=>setTimeout(()=>{
+    const a = document.activeElement;
+    if (a===slate || !a || a===document.body || a===document.documentElement){ try{ slate.blur(); }catch(e){} goSlate(true); }
+  }, 600));
+}
+
+/* Teclado general */
+window.addEventListener('keydown', e=>{
+  if (e.target && e.target.closest && e.target.closest('dialog')) return;          // los diálogos usan su teclado normal
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code==='KeyR'){ e.preventDefault(); goSlate(); return; }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && ACCEL[e.code]){ e.preventDefault(); openMenu($(ACCEL[e.code]), 'first'); return; }
+  if (e.key==='F10' && !e.shiftKey){ e.preventDefault();
+    if ($('menubar').contains(document.activeElement)){ closeMenus(); backToSlate(); } else { closeMenus(); focusTop($('mbFile')); } return; }
+  if (e.key==='F1'){ e.preventDefault(); runCmd('help'); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey){
+    if (e.key==='+' || e.key==='=' || e.code==='NumpadAdd'){ e.preventDefault(); setZoom(+1); return; }
+    if (e.key==='-' || e.code==='NumpadSubtract'){ e.preventDefault(); setZoom(-1); return; }
+    if ((e.key==='0' || e.code==='Numpad0') && !e.shiftKey){ e.preventDefault(); setZoom(0); return; }
+    if (e.shiftKey && e.code==='KeyC'){ e.preventDefault(); closeMenus(); toggleContrast(); return; }
+    if (e.code==='KeyG'){ e.preventDefault(); closeMenus(); if (!e.repeat) runCmd(e.shiftKey ? 'saveBrf' : 'save'); return; }
+    if (e.code==='KeyO' && !e.shiftKey){ e.preventDefault(); closeMenus(); if (!e.repeat) runCmd('open'); return; }
+    if (e.code==='KeyZ' && !e.shiftKey && !(e.target && /^(INPUT|SELECT)$/.test(e.target.tagName))){ e.preventDefault(); undo(); return; }
+  }
+  if (e.target && e.target.closest && e.target.closest('#menubar')) return;
+  if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+  /* las teclas 1 a 6 marcan puntos aunque el foco esté en un botón o en la página: llevan el foco a la regleta */
+  if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !slate.contains(e.target) && !$('big').contains(e.target)){
+    e.preventDefault(); slate.focus({preventScroll:true});
+    if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return; }
+    toggle(cur.r, cur.c, +e.key); showCur(); return;
+  }
+  if (e.key==='F2'){ e.preventDefault(); runCmd('flip'); return; }
+  if (e.key==='F4'){ e.preventDefault(); runCmd('optTr'); return; }
+  if (e.key==='F7'){ e.preventDefault(); if (!e.repeat) readLine(); return; }
+  if (e.key==='F8'){ e.preventDefault(); if (!e.repeat) readAll(); return; }
+  if (e.key==='Escape' && (readingAll || talking())){ e.preventDefault(); stopReading(); flash('Lectura detenida'); return; }
+}, true);
+slate.addEventListener('keydown', ()=>setTimeout(showCur, 0));
+
+/* ---------- Salir: pregunta si guardar los cambios, como la Máquina Braille Virtual ----------
+   El navegador solo deja cerrar pestañas abiertas por un script; si no se cierra, se muestra la pantalla de salida. */
+let leaving = false;
+window.addEventListener('beforeunload', e=>{ if (!leaving && isDirty()){ e.preventDefault(); e.returnValue = ''; } });
+function exitApp(){ if (isDirty()){ openDialog($('dlgExit')); return; } leaveApp(); }
+$('dlgExit').addEventListener('close', async ()=>{
+  const v = $('dlgExit').returnValue; $('dlgExit').returnValue = '';
+  if (v==='yes'){ if (await saveWork()) setTimeout(leaveApp, 600); else backToSlate(); }
+  else if (v==='no') leaveApp();
+  else backToSlate();
+});
+function leaveApp(){
+  leaving = true; stopReading();
+  try{ window.close(); }catch(e){}
+  setTimeout(()=>{ document.querySelector('.app').hidden = true; $('exitScreen').hidden = false; $('exitT').focus(); }, 150);
+}
+$('exitBack').onclick = ()=>{
+  leaving = false; grid = blank(); cur = {r:0,c:0}; original = null; undoStack.length = 0; flipped = false; markSaved();
+  $('student').value = ''; $('exercise').value = '';
+  $('exitScreen').hidden = true; document.querySelector('.app').hidden = false; render(); backToSlate();
+};
+
+/* ---------- Ventanilla grande ---------- */
+function renderBig(){
+  const box = $('big'); box.hidden = !bigOn(); document.body.classList.toggle('has-big', !box.hidden); if (box.hidden) return;
+  const mir = writingMirrored(), readSide = flipped && mode==='neg', v = grid[cur.r][cur.c];
+  $('bigPos').textContent = 'renglón '+(cur.r+1)+', celda '+(cur.c+1);
+  const order = mir ? [4,1,5,2,6,3] : [1,4,2,5,3,6];
+  $('bigCell').querySelectorAll('.bdot').forEach(b=>{
+    const n = +b.dataset.n, on = !!(v & BIT(n));
+    b.style.order = order.indexOf(n); b.classList.toggle('on', on);
+    b.setAttribute('aria-label', 'Punto '+n+(on ? ', marcado' : '')); b.disabled = readSide;
+  });
+  $('bigCell').setAttribute('aria-label', readSide ? 'Puntos de la ventanilla (lado de lectura: no se puede escribir)' : 'Puntos de la ventanilla');
+  /* la ventanilla siguiente queda hacia donde avanza la escritura: a la izquierda en el lado de escritura de la regleta común */
+  $('bNext').style.order = mir ? 0 : 2; $('bPrev').style.order = mir ? 2 : 0; $('bigCell').style.order = 1;
+  $('bNextAr').textContent = mir ? '←' : '→'; $('bPrevAr').textContent = mir ? '→' : '←';
+  $('bNext').setAttribute('aria-label', 'Ventanilla siguiente'); $('bPrev').setAttribute('aria-label', 'Ventanilla anterior');
+  const t = v ? (LET[v] || PUN[v] || (v===CAP ? 'mayúscula' : v===NUM ? 'signo de número' : '')) : '';
+  $('bigSays').textContent = readSide && v ? 'Se lee: '+(t ? '«'+t+'»' : 'signo no reconocido') : '';
+  $('bFlip').hidden = mode==='pos'; $('bFlip').textContent = flipped ? 'Volver al lado de escritura' : 'Voltear la hoja';
+}
+/* Lo que se dice al moverse: con los controles ajustables lo lee el lector de pantalla (aria-valuetext);
+   con los botones y los gestos, la voz de la aplicación o el lector */
+function navSay(msg, adj){
+  if (!msg) return;
+  if (adj){ adj.setAttribute('aria-valuetext', plain(msg)); if (voice) echo(msg); }
+  else echo(msg);
+}
+/* Siguiente: dice lo escrito en la ventanilla que se deja. Anterior: dice la ventanilla a la que se llega. */
+function bigMove(d, adj){
+  let msg = '';
+  if (d>0){ const was = cur; msg = cellName(was.r, was.c);
+    if (!grid[was.r][was.c]){ const w = wordBefore(was.r, was.c); if (w) msg = 'espacio. Palabra: '+w; } }
+  let {r, c} = cur; c += d;
+  if (c>=COLS){ if (r<ROWS-1){ r++; c = 0; msg += '. Renglón '+(r+1); } else { c = COLS-1; msg += '. Fin de la hoja'; } }
+  else if (c<0){ if (r>0){ r--; c = COLS-1; } else { c = 0; msg = 'Principio de la hoja'; } }
+  const rowChange = r!==cur.r;
+  cur = {r, c}; render(); showCur();
+  if (d<0 && msg!=='Principio de la hoja') msg = cellName(r, c) + (rowChange ? '. Renglón '+(r+1) : '');
+  navSay(msg, adj);
+}
+/* Palabras: grupos de ventanillas escritas sin espacio, en toda la hoja */
+function wordsOfSheet(){
+  const out = [];
+  for (let r=0;r<ROWS;r++){ let c = 0;
+    while (c<COLS){ if (!grid[r][c]){ c++; continue; } const s0 = c; while (c<COLS && grid[r][c]) c++; out.push({r, s:s0, e:c-1}); } }
+  return out;
+}
+function wordMove(d, adj){
+  const ws = wordsOfSheet(), lin = cur.r*COLS+cur.c, L = w => w.r*COLS+w.s;
+  if (!ws.length){ navSay('La hoja está en blanco', adj); return; }
+  let t = null, msg = '';
+  if (d>0) t = ws.find(w=>L(w)>lin);
+  else { const before = ws.filter(w=>L(w)<lin); t = before[before.length-1]; }
+  if (t){
+    const rowChange = t.r!==cur.r; cur = {r:t.r, c:t.s};
+    msg = 'Palabra: '+wordBefore(t.r, t.e+1) + (rowChange ? '. Renglón '+(t.r+1) : '');
+  } else if (d>0){
+    /* después de la última palabra: deja un espacio y queda lista la ventanilla para seguir escribiendo */
+    const last = ws[ws.length-1]; let r = last.r, c = last.e+2;
+    if (c>=COLS){ if (r<ROWS-1){ r++; c = 0; } else c = COLS-1; }
+    cur = {r, c}; msg = 'Final del texto: renglón '+(r+1)+', celda '+(c+1);
+  } else msg = 'Principio del texto';
+  render(); showCur(); navSay(msg, adj);
+}
+/* Controles ajustables: VoiceOver y TalkBack cambian el valor al deslizar arriba o abajo; se toma solo la dirección */
+[['adjLetter', bigMove], ['adjWord', wordMove]].forEach(([id, fn])=>{
+  const el = $(id), box = el.parentElement; let st = null;
+  /* VoiceOver y TalkBack: al deslizar arriba o abajo cambian el valor; solo cuenta la dirección y vuelve al centro */
+  el.addEventListener('input', ()=>{ const v = +el.value; el.value = 50; if (st || v===50) return; fn(v>50 ? 1 : -1, el); });
+  el.addEventListener('change', ()=>{ el.value = 50; });
+  /* sin lector de pantalla: el mismo gesto con el dedo, arriba o abajo sobre la barra (un toque no hace nada) */
+  const down = e=>{ e.preventDefault(); st = {y:e.clientY, id:e.pointerId}; try{ box.setPointerCapture(e.pointerId); }catch(_){} };
+  box.addEventListener('pointerdown', down);
+  box.addEventListener('pointerup', e=>{ if (!st) return; const dy = e.clientY - st.y; st = null; el.value = 50; if (Math.abs(dy)>=28) fn(dy<0 ? 1 : -1); });
+  box.addEventListener('pointercancel', ()=>{ st = null; el.value = 50; });
+  box.addEventListener('mousedown', e=>e.preventDefault());
+  box.addEventListener('touchstart', e=>{ if (e.cancelable) e.preventDefault(); }, {passive:false});
+  box.addEventListener('click', e=>e.preventDefault());
+});
+/* Gestos con el dedo sobre la ventanilla grande (sin lector de pantalla) */
+(function swipes(){
+  const area = $('bigMain'); let st = null, swallow = 0;
+  area.addEventListener('pointerdown', e=>{ st = {x:e.clientX, y:e.clientY, t:Date.now(), id:e.pointerId}; }, {passive:true});
+  area.addEventListener('pointercancel', ()=>{ st = null; });
+  area.addEventListener('pointerup', e=>{
+    if (!st || e.pointerId!==st.id) return; const dx = e.clientX-st.x, dy = e.clientY-st.y, dt = Date.now()-st.t; st = null;
+    if (dt>900 || Math.max(Math.abs(dx), Math.abs(dy))<45) return;
+    if (Math.abs(dx) > Math.abs(dy)*1.4){
+      /* hacia donde apunta la flecha de «Siguiente»: a la izquierda en el lado de escritura de la regleta común */
+      const fwd = writingMirrored() ? dx<0 : dx>0; swallow = Date.now(); bigMove(fwd ? 1 : -1);
+    } else if (Math.abs(dy) > Math.abs(dx)*1.4){ swallow = Date.now(); wordMove(dy<0 ? 1 : -1); }
+  });
+  /* que el deslizamiento no marque un punto ni pulse un botón al soltar el dedo */
+  area.addEventListener('click', e=>{ if (Date.now()-swallow<400){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+$('bigCell').addEventListener('click', e=>{
+  const b = e.target.closest('.bdot'); if (!b || b.disabled) return;
+  toggle(cur.r, cur.c, +b.dataset.n); try{ navigator.vibrate && navigator.vibrate(12); }catch(_){}
+});
+$('readLine').onclick = $('bReadLine').onclick = ()=>readLine(); $('readAll').onclick = $('bReadAll').onclick = ()=>readAll();
+$('bNext').onclick = ()=>bigMove(1); $('bPrev').onclick = ()=>bigMove(-1);
+$('bLine').onclick = ()=>{ if (cur.r<ROWS-1){ { const w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c); echo((w ? w+'. ' : '')+'Renglón '+(cur.r+2)); } cur = {r:cur.r+1, c:0}; flash('Renglón '+(cur.r+1)); render(); showCur(); } else flash('Es el último renglón', true); };
+$('bClear').onclick = ()=>COMMANDS.clearCell();
+$('bFlip').onclick = ()=>COMMANDS.flip();
+
+/* ---------- Ayuda: tabla de signos, hecha con los mismos datos que usa la traducción ---------- */
+(function buildSigns(){
+  const row = (name, dots) => '<tr><td>'+name+'</td><td>'+dots.split(' ').map(d=>d.split('').join(' ')).join(', ')+'</td><td><span class="bc" aria-hidden="true">'+dots.split(' ').map(d=>U(mk(d))).join('')+'</span></td></tr>';
+  const table = (cap, rows) => '<table><caption>'+cap+'</caption><thead><tr><th scope="col">Signo</th><th scope="col">Puntos</th><th scope="col">Braille</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  const letters = 'abcdefghijklmnñopqrstuvwxyz'.split('').map(ch=>row(ch, L[ch]));
+  const accents = ['á','é','í','ó','ú','ü'].map(ch=>row(ch, L[ch]));
+  const special = [row('Mayúscula (antes de la letra)','46'), row('Palabra en mayúsculas','46 46'), row('Signo de número','3456'), row('Separa un número de la letra que sigue (25cm)','5')];
+  const nums = ['1','2','3','4','5','6','7','8','9','0'].map((d,i)=>row(d, L['abcdefghij'[i]]));
+  const punct = [['Coma','2'],['Punto','3'],['Punto y coma','23'],['Dos puntos','25'],['¿ y ? (interrogación)','26'],['¡ y ! (exclamación)','235'],['Comillas','236'],['Abre paréntesis','126'],['Cierra paréntesis','345'],['Guion','36'],['Asterisco','35'],['Arroba','5']].map(([n,d])=>row(n,d));
+  $('signs').innerHTML = table('Letras', letters) + '<div>'+table('Vocales con tilde y ü', accents)+table('Mayúsculas y números', special)+table('Números (después del signo de número)', nums)+'</div><div>'+table('Puntuación', punct)+'</div>';
+})();
+
+/* ---------- Borrador en este navegador ---------- */
+function persist(){ try{ localStorage.setItem(STORE, JSON.stringify({grid, COLS, ROWS, mode, student:$('student').value, exercise:$('exercise').value, num:$('optNum').checked})); }catch(e){} }
+(function restore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(STORE)||'null'); if (!d || !Array.isArray(d.grid)) return;
+    /* un borrador vacío o con solo el ejemplo «hola» toma la hoja nueva por defecto (A4) */
+    const marks = d.grid.flat().filter(Boolean), hola = ['125','135','123','1'].map(mk).join();
+    if (!marks.length || (marks.length===4 && d.grid[0].slice(0,4).join()===hola)){ mode = d.mode==='pos' ? 'pos' : 'neg'; $('student').value = d.student||''; $('exercise').value = d.exercise||''; $('optNum').checked = d.num!==false; return; }
+    /* la hoja empieza en blanco: solo se recuerdan el tamaño de la hoja, el tipo de regleta y los números de los puntos */
+    COLS = d.COLS||28; ROWS = d.ROWS||27; grid = blank();
+    mode = d.mode==='pos' ? 'pos' : 'neg'; $('optNum').checked = d.num!==false;
+    ensureOption($('cols'), COLS); ensureOption($('rows'), ROWS); $('cols').value = COLS; $('rows').value = ROWS;
+  }catch(e){}
+})();
+$('student').oninput = $('exercise').oninput = persist;
+
+render();
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "Regleta Braille Virtual",
+  "short_name": "Regleta Braille",
+  "description": "Regleta y punzón en pantalla para aprender a escribir braille en espejo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ECEEF0",
+  "theme_color": "#2d5b88",
+  "icons": [
+    {"src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
