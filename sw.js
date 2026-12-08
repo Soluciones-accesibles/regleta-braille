@@ -1,6 +1,6 @@
 /* Regleta Braille Virtual — caché para funcionar sin conexión.
    Al publicar una versión nueva, cambia VERSION para que los equipos la descarguen. */
-const VERSION = 'rbv-2026-12-06-1';
+const VERSION = 'rbv-2026-12-08-1';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './iconos/icono-192.png', './iconos/icono-512.png', './iconos/icono-maskable-512.png', './iconos/icono-180.png'];
 self.addEventListener('install', e => {

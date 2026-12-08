@@ -1154,7 +1154,7 @@ function clickBtn(id){ $(id).click(); }
 const COMMANDS = {
   new: ()=>clickBtn('clear'), open: ()=>openWork(), save: ()=>saveWork(), exit: ()=>exitApp(), saveTxt: ()=>clickBtn('saveTxt'), saveBrf: ()=>clickBtn('saveBrf'),
   saveRev: ()=>clickBtn('saveRev'), copyRev: ()=>clickBtn('copyRev'),
-  mbv: ()=>{ location.href = 'https://tecnologia-accesible.github.io/maquina-braille/'; },
+  mbv: ()=>{ location.href = 'https://soluciones-accesibles.github.io/maquina-braille/'; },
   undo, insCell: ()=>insertCells(1), insCells: ()=>openInsert(), insRow: ()=>insertRow(),
   clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } else flash('La ventanilla ya está vacía'); },
   flip: ()=>{ if (mode==='pos'){ flash('Con punto positivo no hace falta voltear la hoja'); return; } clickBtn('flip'); flash(flipped ? 'Lado de lectura' : 'Lado de escritura'); },
