@@ -6,3 +6,5 @@ Los trabajos se guardan en braille Unicode (.txt) o BRF, y se pueden abrir de nu
 Abrir la Regleta Braille Virtual: https://soluciones-accesibles.github.io/regleta-braille/
 
 También puedes usar la Máquina Braille Virtual: https://soluciones-accesibles.github.io/maquina-braille/
+
+Contacto: Soluciones Accesibles, solucionesaccesibles@hotmail.com
