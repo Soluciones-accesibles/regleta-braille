@@ -130,6 +130,7 @@ dialog h2{font-size:19px;margin:0 0 12px}
 dialog .row2{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
 dialog label.f{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--muted)}
 dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+.dg{white-space:nowrap}.mb u{text-decoration-skip-ink:none}.grp ul{list-style:none;margin:0;padding:0}.grp-t{display:block;padding:6px 14px 2px;font-size:14px;color:var(--muted)}
 .dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 #dlgHelp{max-width:min(760px,calc(100vw - 32px));max-height:calc(88vh / var(--z,1));overflow:auto}
 #dlgHelp h3{font-size:17px;margin:18px 0 6px}
@@ -256,6 +257,12 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomIn" aria-keyshortcuts="Control+Plus"><span class="ck"></span>Aumentar zoom<span class="sc">Ctrl++</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomOut" aria-keyshortcuts="Control+Minus"><span class="ck"></span>Reducir zoom<span class="sc">Ctrl+−</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomReset" aria-keyshortcuts="Control+0"><span class="ck"></span><span id="zoomLbl">Zoom normal (100 %)</span><span class="sc">Ctrl+0</span></button></li>
+          <li role="separator"></li>
+          <li role="none" class="grp"><span class="grp-t" aria-hidden="true">Idioma de la aplicación</span><ul role="group" id="mLang" aria-label="Idioma de la aplicación">
+            <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="lang-es" aria-checked="true" lang="es"><span class="ck" aria-hidden="true"></span>Español</button></li>
+            <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="lang-en" aria-checked="false" lang="en"><span class="ck" aria-hidden="true"></span>English</button></li>
+            <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="lang-pt" aria-checked="false" lang="pt-BR"><span class="ck" aria-hidden="true"></span>Português (Brasil)</button></li>
+          </ul></li>
         </ul>
       </li>
       <li role="none"><button class="mb" role="menuitem" id="mbSheet" aria-haspopup="menu" aria-expanded="false" aria-controls="mSheet" aria-keyshortcuts="Alt+H" tabindex="-1"><span><u>H</u>oja</span></button>
@@ -447,6 +454,67 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
 <script>
 /* ---------- Datos: la hoja se guarda en orden de lectura (lado de lectura, de izquierda a derecha) ---------- */
 const $ = id => document.getElementById(id);
+/* ---------- Idiomas de la aplicación (español, inglés y portugués de Brasil) ----------
+   Los textos están en español y cada uno es la clave de sus traducciones: T$('texto'), F$('Celda {0}', n).
+   Cada idioma lleva su propio braille: español, Unified English Braille sin contracciones y Grafia Braille para a Língua Portuguesa. */
+const DIC = {"en":{"Escribe braille punto a punto, como con regleta y punzón: de derecha a izquierda y en espejo. Luego voltea la hoja para leer lo que escribiste.":"Write braille dot by dot, as with a slate and stylus: from right to left and in mirror image. Then turn the page over to read what you wrote.","Signo generador<br>(como se lee)":"Braille cell<br>(as it is read)","En la regleta común<br>(en espejo)":"On the standard slate<br>(mirrored)","Cada computadora tiene sus propias voces. Elige una voz en español para que las letras y las palabras se pronuncien bien. La elección se guarda en esta computadora.":"Each computer has its own voices. Choose an English voice so that letters and words are pronounced well. Your choice is saved on this computer.","Se dejan en blanco a partir de la ventanilla actual, y lo escrito desde ahí se corre hacia adelante en el mismo renglón.":"They are left blank starting at the current cell, and what is written from there on moves forward on the same line.","<b>Regleta común:<\/b> como con punzón, se escribe en el reverso de la hoja, de derecha a izquierda, y cada letra en espejo: en la ventanilla, los puntos 1, 2 y 3 están a la derecha y los puntos 4, 5 y 6 a la izquierda. Empieza por la ventanilla de la derecha de cada renglón.":"<b>Standard slate:<\/b> as with a stylus, you write on the back of the page, from right to left, and each letter is mirrored: in the cell, dots 1, 2 and 3 are on the right and dots 4, 5 and 6 on the left. Start with the rightmost cell of each line.","<b>Voltear la hoja<\/b> muestra el lado de lectura, con los puntos en relieve y de izquierda a derecha. Ahí se comprueba si las letras quedaron bien.":"<b>Turn the page over<\/b> shows the reading side, with raised dots and from left to right. There you can check whether the letters came out right.","<b>Punto positivo:<\/b> para las regletas de punto positivo, que escriben de izquierda a derecha como se lee.":"<b>Upward-writing slate:<\/b> for slates that write from left to right, the way braille is read.","<b>Menús:<\/b> <kbd>F10<\/kbd> o <kbd>Alt<\/kbd> con la letra subrayada (<kbd>Alt<\/kbd> + <kbd>A<\/kbd> Archivo, <kbd>E<\/kbd> Edición, <kbd>V<\/kbd> Ver, <kbd>H<\/kbd> Hoja, <kbd>Y<\/kbd> Ayuda) abren la barra de menús; se recorre con las flechas, <kbd>Enter<\/kbd> elige y <kbd>Escape<\/kbd> vuelve a la regleta.":"<b>Menus:<\/b> <kbd>F10<\/kbd> or <kbd>Alt<\/kbd> with the underlined letter (<kbd>Alt<\/kbd> + <kbd>F<\/kbd> File, <kbd>E<\/kbd> Edit, <kbd>V<\/kbd> View, <kbd>P<\/kbd> Page, <kbd>H<\/kbd> Help) open the menu bar; move through it with the arrow keys, <kbd>Enter<\/kbd> chooses and <kbd>Escape<\/kbd> goes back to the slate.","<b>Baja visión:<\/b> Ver › Fondo oscuro y letras blancas (<kbd>Control<\/kbd> + <kbd>Mayúsculas<\/kbd> + <kbd>C<\/kbd>) y el zoom (<kbd>Control<\/kbd> + <kbd>Más<\/kbd>, <kbd>Control<\/kbd> + <kbd>Menos<\/kbd>, <kbd>Control<\/kbd> + <kbd>0<\/kbd>). Con zoom, las ventanillas se agrandan y el renglón se recorre a los lados.":"<b>Low vision:<\/b> View › Dark background and white letters (<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>C<\/kbd>) and zoom (<kbd>Control<\/kbd> + <kbd>Plus<\/kbd>, <kbd>Control<\/kbd> + <kbd>Minus<\/kbd>, <kbd>Control<\/kbd> + <kbd>0<\/kbd>). With zoom, the cells get larger and the line scrolls sideways.","<b>Celular o tableta:<\/b> abajo aparece la <b>ventanilla grande<\/b>, con los seis puntos grandes de la ventanilla actual: se tocan para marcarlos o quitarlos. Al pulsar <b>Siguiente<\/b> se dice la letra que quedó escrita, y al dejar un espacio, la palabra completa; <b>Anterior<\/b> dice la letra a la que se llega. Debajo de la ventanilla están las barras <b>Letras<\/b> y <b>Palabras<\/b>: pon el dedo en una de ellas y deslízalo <b>hacia arriba<\/b> para avanzar o <b>hacia abajo<\/b> para retroceder. El gesto es el mismo con VoiceOver (iPhone, iPad), con TalkBack (Android) y sin lector de pantalla. Los botones <b>Siguiente<\/b> y <b>Anterior<\/b> mueven la ventanilla (en la regleta común, la siguiente queda a la izquierda, como con el punzón). En la computadora se activa en Ver › Ventanilla grande.":"<b>Phone or tablet:<\/b> the <b>large cell<\/b> appears at the bottom, with the six big dots of the current cell: tap them to mark or remove them. When you press <b>Next<\/b>, the letter you wrote is spoken, and when you leave a space, the whole word; <b>Previous<\/b> speaks the letter you arrive at. Below the cell are the <b>Letters<\/b> and <b>Words<\/b> bars: put your finger on one of them and slide it <b>up<\/b> to go forward or <b>down<\/b> to go back. The gesture is the same with VoiceOver (iPhone, iPad), with TalkBack (Android) and without a screen reader. The <b>Next<\/b> and <b>Previous<\/b> buttons move the cell (on the standard slate, the next one is to the left, as with the stylus). On a computer, turn it on in View › Large cell.","<b>Leer en voz alta:<\/b> <b>Leer renglón<\/b> (<kbd>F7<\/kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja<\/b> (<kbd>F8<\/kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». En Ver › Voz y velocidad se elige la voz de la computadora y qué tan rápido lee; conviene elegir una voz en español. Para detener la lectura, <kbd>Escape<\/kbd>, la misma tecla otra vez (<kbd>F7<\/kbd> o <kbd>F8<\/kbd>) o el botón <b>Detener lectura<\/b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.":"<b>Read aloud:<\/b> <b>Read line<\/b> (<kbd>F7<\/kbd>) reads the line where the current cell is and <b>Read page<\/b> (<kbd>F8<\/kbd>) reads the whole page, line by line, just as it will be read with the fingers. A sign that is not recognized is read as “dots” with its numbers. If you wrote the alphabet (for example “abcdefg” or “a b c d”), or a group of letters without vowels, each letter is named. In View › Voice and speed you choose the computer voice and how fast it reads; an English voice works best. To stop reading, press <kbd>Escape<\/kbd>, the same key again (<kbd>F7<\/kbd> or <kbd>F8<\/kbd>) or the <b>Stop reading<\/b> button. If you use TalkBack or VoiceOver on your phone or tablet, turn off View › Application voice, so that the two voices do not overlap and your screen reader reads the text.","<b>Sonido:<\/b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.":"<b>Sound:<\/b> each dot sounds like the stylus: a sharp click when you mark it and a softer one when you remove it. Turn it off in View › Sound when marking dots. On iPhone and iPad with a system earlier than iOS 17, the click is not heard if the silent switch is on.","<b>Teclado:<\/b> con la regleta seleccionada, las teclas <kbd>1<\/kbd> a <kbd>6<\/kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso<\/kbd> borra la ventanilla; <kbd>Control<\/kbd> + <kbd>Z<\/kbd> deshace.":"<b>Keyboard:<\/b> with the slate selected, keys <kbd>1<\/kbd> to <kbd>6<\/kbd> mark or remove the dots of the current cell; the arrow keys move from cell to cell; <kbd>Backspace<\/kbd> clears the cell; <kbd>Control<\/kbd> + <kbd>Z<\/kbd> undoes.","<b>Palabras partidas:<\/b> si al final del renglón partes una palabra con guion (puntos 3 6) y la sigues al comienzo del renglón siguiente, la regleta la reconoce, como la Máquina Braille Virtual: al pulsar <kbd>Enter<\/kbd> avisa «palabra partida», al terminar la segunda parte (con <kbd>Espacio<\/kbd>) dice la palabra completa, y al leer el renglón o la hoja se añade «palabra partida: hermano». <b>Leer renglón<\/b> (<kbd>F7<\/kbd>) sugiere corregir la división si no respeta las sílabas (herm-ano) o deja una vocal sola. Si la palabra es compuesta con guion (teórico-práctico) y se parte por ese guion, el guion se repite al comienzo del renglón siguiente. Al mostrar lo que dice, cada parte queda en su renglón, como en el papel.":"<b>Divided words:<\/b> if you divide a word with a hyphen (dots 3 6) at the end of the line and continue it at the beginning of the next one, the slate recognizes it, like the Virtual Braille Writer: pressing <kbd>Enter<\/kbd> announces “divided word”, finishing the second part (with <kbd>Space<\/kbd>) speaks the whole word, and reading the line or the page adds “divided word: brother”. <b>Read line<\/b> (<kbd>F7<\/kbd>) warns you if a single letter was left at the end or at the beginning of the line. When showing what it says, each part stays on its own line, as on paper.","<b>Insertar:<\/b> si se olvidó una letra, no hace falta borrar lo que sigue. Pon la ventanilla donde va la letra y elige Edición › Insertar un cajetín en blanco (tecla <kbd>I<\/kbd>): lo escrito desde ahí se corre un cajetín hacia adelante y queda uno vacío para escribirla. Edición › Insertar varios cajetines en blanco deja los que elijas, y Edición › Insertar un renglón en blanco (<kbd>Mayús<\/kbd> + <kbd>I<\/kbd>) baja un renglón el resto de la hoja. Si lo que se corre no cabe en el renglón o en la hoja, no se inserta nada y se avisa, para no perder escritura. <kbd>Control<\/kbd> + <kbd>Z<\/kbd> deshace la inserción.":"<b>Insert:<\/b> if you forgot a letter, there is no need to erase what follows. Go to the cell where the letter belongs and choose Edit › Insert a blank cell (key <kbd>I<\/kbd>): what is written from there on moves one cell forward and an empty one is left for the letter. Edit › Insert several blank cells leaves as many as you choose, and Edit › Insert a blank line (<kbd>Shift<\/kbd> + <kbd>I<\/kbd>) moves the rest of the page down one line. If what has to move does not fit on the line or on the page, nothing is inserted and you are told, so that no writing is lost. <kbd>Control<\/kbd> + <kbd>Z<\/kbd> undoes the insertion.","<b>Con NVDA u otro lector de pantalla en la computadora:<\/b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P<\/kbd> repite dónde estás, y <kbd>Alt<\/kbd> + <kbd>R<\/kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H<\/kbd> de NVDA: el título es «Regleta para escribir».":"<b>With NVDA or another screen reader on the computer:<\/b> when the slate opens, the focus is already on the first cell of line 1, ready to write. As you move you hear the line (when it changes), the cell and what is written in it, for example “Cell 3: a” or “Cell 4: empty”. <kbd>P<\/kbd> repeats where you are, and <kbd>Alt<\/kbd> + <kbd>S<\/kbd> takes you back to the slate from the menus or the buttons. You can also get there with NVDA’s <kbd>H<\/kbd> key: the heading is “Slate for writing”.","<b>Guardar:<\/b> el botón <b>Guardar<\/b> o <kbd>Control<\/kbd> + <kbd>G<\/kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>G<\/kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.":"<b>Save:<\/b> the <b>Save<\/b> button or <kbd>Control<\/kbd> + <kbd>S<\/kbd> saves your work in the Virtual Braille Writer format (.mbv): it opens in the slate and in the writer. File › Save as Unicode braille (.txt) saves it as braille text; File › Save as BRF (<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>S<\/kbd>) saves it for printing on a braille embosser. The slate always starts with a blank page; when you exit (File › Exit) it asks whether you want to save the changes.","<b>Revisar un trabajo:<\/b> Archivo › Abrir trabajo carga un archivo guardado. Al corregir un punto, la ventanilla se marca en naranja y la corrección aparece en la lista de correcciones, que se puede copiar o guardar.":"<b>Review a piece of work:<\/b> File › Open work loads a saved file. When you correct a dot, the cell is marked in orange and the correction appears in the list of corrections, which can be copied or saved.","Al voltear la hoja, la aplicación muestra en tinta lo escrito con estos signos (braille integral). Un signo que no está en la tabla aparece como «¿?».":"When you turn the page over, the application shows in print what was written with these signs (uncontracted braille, Unified English Braille). A sign that is not in the table appears as “¿?”.","<kbd>1<\/kbd> a <kbd>6<\/kbd>: marcar o quitar el punto en la ventanilla actual":"<kbd>1<\/kbd> to <kbd>6<\/kbd>: mark or remove the dot in the current cell","<kbd>Alt<\/kbd> + <kbd>R<\/kbd>: ir a la regleta desde cualquier parte · <kbd>P<\/kbd>: decir el renglón, la celda y lo que tiene":"<kbd>Alt<\/kbd> + <kbd>S<\/kbd>: go to the slate from anywhere · <kbd>P<\/kbd>: say the line, the cell and what it contains","Flechas: mover la ventanilla · <kbd>Espacio<\/kbd>: ventanilla siguiente · <kbd>Enter<\/kbd>: renglón siguiente · <kbd>Supr<\/kbd> o <kbd>Retroceso<\/kbd>: borrar la ventanilla":"Arrow keys: move from cell to cell · <kbd>Space<\/kbd>: next cell · <kbd>Enter<\/kbd>: next line · <kbd>Delete<\/kbd> or <kbd>Backspace<\/kbd>: clear the cell","<kbd>I<\/kbd>: insertar un cajetín en blanco · <kbd>Mayús<\/kbd> + <kbd>I<\/kbd>: insertar un renglón en blanco":"<kbd>I<\/kbd>: insert a blank cell · <kbd>Shift<\/kbd> + <kbd>I<\/kbd>: insert a blank line","<kbd>F2<\/kbd>: voltear la hoja · <kbd>F4<\/kbd>: mostrar lo que dice · <kbd>F7<\/kbd>: leer el renglón · <kbd>F8<\/kbd>: leer la hoja (la misma tecla otra vez, o <kbd>Escape<\/kbd>, detiene la lectura) · <kbd>F1<\/kbd>: ayuda · <kbd>F10<\/kbd>: barra de menús":"<kbd>F2<\/kbd>: turn the page over · <kbd>F4<\/kbd>: show what it says · <kbd>F7<\/kbd>: read the line · <kbd>F8<\/kbd>: read the page (the same key again, or <kbd>Escape<\/kbd>, stops reading) · <kbd>F1<\/kbd>: help · <kbd>F10<\/kbd>: menu bar","<kbd>Control<\/kbd> + <kbd>G<\/kbd>: guardar (.mbv) · <kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>G<\/kbd>: guardar BRF · <kbd>Control<\/kbd> + <kbd>O<\/kbd>: abrir · <kbd>Control<\/kbd> + <kbd>Z<\/kbd>: deshacer":"<kbd>Control<\/kbd> + <kbd>S<\/kbd>: save (.mbv) · <kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>S<\/kbd>: save BRF · <kbd>Control<\/kbd> + <kbd>O<\/kbd>: open · <kbd>Control<\/kbd> + <kbd>Z<\/kbd>: undo","<kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>C<\/kbd>: fondo oscuro · <kbd>Control<\/kbd> + <kbd>Más<\/kbd> / <kbd>Menos<\/kbd> / <kbd>0<\/kbd>: zoom":"<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>C<\/kbd>: dark background · <kbd>Control<\/kbd> + <kbd>Plus<\/kbd> / <kbd>Minus<\/kbd> / <kbd>0<\/kbd>: zoom","¿Deseas guardar los cambios de la hoja antes de salir? Si no los guardas, se perderán: la próxima vez la regleta empezará con una hoja en blanco.":"Do you want to save the changes to the page before you exit? If you do not save them, they will be lost: next time the slate will start with a blank page.","La hoja tiene cambios sin guardar. ¿Deseas guardarlos antes de abrir otro trabajo?":"The page has unsaved changes. Do you want to save them before opening another piece of work?","Regleta y punzón en pantalla para aprender a formar las letras braille.":"On-screen slate and stylus for learning to form braille letters.","Aplicación desarrollada por Soluciones Accesibles.":"Application developed by Soluciones Accesibles.","Contacto: <a href=\"mailto:solucionesaccesibles@hotmail.com\">solucionesaccesibles@hotmail.com<\/a>":"Contact: <a href=\"mailto:solucionesaccesibles@hotmail.com\">solucionesaccesibles@hotmail.com<\/a>","La próxima vez que abras la regleta empezará con una hoja en blanco. Para continuar un trabajo guardado, ábrelo con Archivo › Abrir trabajo (Control + O).":"Next time you open the slate it will start with a blank page. To continue a saved piece of work, open it with File › Open work (Control + O).","Ya puedes cerrar esta pestaña.":"You can now close this tab.","Regleta Braille Virtual":"Virtual Braille Slate","Hoja nueva (borrar todo)…":"New page (erase everything)…","Abrir trabajo…":"Open work…","Ctrl+O":"Ctrl+O","Guardar (.mbv, como la Máquina Braille Virtual)":"Save (.mbv, like the Virtual Braille Writer)","Ctrl+G":"Ctrl+S","Guardar en BRF (impresora braille)":"Save as BRF (braille embosser)","Ctrl+Mayús+G":"Ctrl+Shift+S","Guardar en braille Unicode (.txt)":"Save as Unicode braille (.txt)","Guardar el trabajo corregido":"Save the corrected work","Copiar las correcciones":"Copy the corrections","Salir":"Exit","Deshacer":"Undo","Ctrl+Z":"Ctrl+Z","Insertar un cajetín en blanco":"Insert a blank cell","Insertar varios cajetines en blanco…":"Insert several blank cells…","Insertar un renglón en blanco":"Insert a blank line","Mayús+I":"Shift+I","Borrar la ventanilla actual":"Clear the current cell","Supr":"Del","Borrar toda la hoja…":"Erase the whole page…","Voltear la hoja (lado de lectura)":"Turn the page over (reading side)","Mostrar lo que dice":"Show what it says","Leer en voz alta el renglón":"Read the line aloud","Leer en voz alta toda la hoja":"Read the whole page aloud","Voz y velocidad…":"Voice and speed…","Voz de la aplicación (apágala si usas TalkBack o VoiceOver)":"Application voice (turn it off if you use TalkBack or VoiceOver)","Números de los puntos":"Dot numbers","Ventanilla grande (para pantallas táctiles)":"Large cell (for touch screens)","Sonido al marcar los puntos":"Sound when marking dots","Fondo oscuro y letras blancas":"Dark background and white letters","Ctrl+Mayús+C":"Ctrl+Shift+C","Aumentar zoom":"Zoom in","Ctrl++":"Ctrl++","Reducir zoom":"Zoom out","Ctrl+−":"Ctrl+−","Zoom normal (100 %)":"Normal zoom (100%)","Ctrl+0":"Ctrl+0","Idioma de la aplicación":"Application language","Regleta común (en espejo, de derecha a izquierda)":"Standard slate (mirrored, from right to left)","Regleta de punto positivo":"Upward-writing slate","A4: 28 celdas × 27 renglones":"A4: 28 cells × 27 lines","A4: 30 celdas × 27 renglones":"A4: 30 cells × 27 lines","Plantilla del curso: 18 × 8":"Course template: 18 × 8","Tamaño personalizado…":"Custom size…","Cómo se usa":"How to use it","Atajos de teclado":"Keyboard shortcuts","Tabla de signos":"Table of signs","Acerca de la Regleta Braille Virtual":"About the Virtual Braille Slate","Voltear la hoja":"Turn the page over","Leer renglón":"Read line","Leer hoja":"Read page","Guardar":"Save","Voz y velocidad de la lectura en voz alta":"Voice and speed for reading aloud","Voz":"Voice","Velocidad":"Speed","Lenta":"Slow","Algo lenta":"Somewhat slow","Normal":"Normal","Algo rápida":"Somewhat fast","Rápida":"Fast","Probar la voz":"Test the voice","Cancelar":"Cancel","Aceptar":"OK","Tamaño personalizado de la hoja":"Custom page size","Celdas por renglón":"Cells per line","Renglones":"Lines","Insertar cajetines en blanco":"Insert blank cells","Cuántos cajetines":"How many cells","¿Borrar todos los puntos de la hoja?":"Erase all the dots on the page?","Sí, borrar":"Yes, erase","Lado de escritura":"Writing side","·":"·","se escribe ← de derecha a izquierda":"written ← from right to left","En cada ventanilla, el punto 1 está arriba a la derecha. Haz clic en los agujeros para marcar los puntos.":"In each cell, dot 1 is at the top right. Click the holes to mark the dots.","Regleta para escribir (Alt + R)":"Slate for writing (Alt + S)","Renglón":"Line","Celda":"Cell","Puntos":"Dots","Ventanilla grande ·":"Large cell ·","renglón 1, celda 1":"line 1, cell 1","Anterior":"Previous","Siguiente":"Next","Letras":"Letters","↑ avanza · ↓ retrocede":"↑ forward · ↓ back","Palabras":"Words","Renglón siguiente":"Next line","Borrar ventanilla":"Clear cell","Lo que dice la hoja (lado de lectura, braille integral)":"What the page says (reading side, uncontracted braille)","Correcciones":"Corrections","Cómo se usa la Regleta Braille Virtual":"How to use the Virtual Braille Slate","Signos que reconoce la aplicación":"Signs the application recognizes","Cerrar":"Close","Salir de la Regleta Braille Virtual":"Exit the Virtual Braille Slate","Sí, guardar":"Yes, save","No":"No","Abrir otro trabajo":"Open another piece of work","No, abrir sin guardar":"No, open without saving","Has salido de la Regleta Braille Virtual":"You have exited the Virtual Braille Slate","Volver a la Regleta Braille Virtual":"Return to the Virtual Braille Slate","Signo generador, como se lee: puntos 1, 2 y 3 en la columna izquierda, de arriba abajo; puntos 4, 5 y 6 en la columna derecha.":"Braille cell, as it is read: dots 1, 2 and 3 in the left column, from top to bottom; dots 4, 5 and 6 in the right column.","Signo generador en la regleta común, en espejo: puntos 1, 2 y 3 en la columna derecha, de arriba abajo; puntos 4, 5 y 6 en la columna izquierda.":"Braille cell on the standard slate, mirrored: dots 1, 2 and 3 in the right column, from top to bottom; dots 4, 5 and 6 in the left column.","Menú principal":"Main menu","Archivo":"File","Edición":"Edit","Ver":"View","Hoja":"Page","Ayuda":"Help","Acciones rápidas":"Quick actions","Regleta":"Slate","Puntos de la ventanilla":"Dots of the cell","Letras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder":"Letters. Slide one finger up to go forward, down to go back","Palabras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder":"Words. Slide one finger up to go forward, down to go back","regleta braille":"braille slate"," (puntos {0}) ":" (dots {0}) ","no se deja una vocal sola al final ni al comienzo del renglón":"a single letter is not left at the end or the beginning of the line","la división no respeta las sílabas ({0})":"the division does not respect the syllables ({0})",", sigue en el renglón siguiente: {0}-{1}":", continues on the next line: {0}-{1}",". Sugerencia: {0}":". Suggestion: {0}",", palabra partida: {0}{1}":", divided word: {0}{1}","{0} mayúscula":"capital {0}","Detener lectura":"Stop reading","Este navegador no tiene voz: {0}":"This browser has no voice: {0}","espacio":"space","signo de mayúscula":"capital sign","signo de número":"number sign","puntos {0}, signo no reconocido":"dots {0}, sign not recognized","puntos {0}":"dots {0}"," puntos {0} ":" dots {0} ","Lectura detenida":"Reading stopped","vacío":"empty","Renglón {0}: {1}":"Line {0}: {1}","Renglón {0}: {1}.":"Line {0}: {1}.","La hoja está en blanco":"The page is blank","Leyendo la hoja. F8 o Escape para detener":"Reading the page. F8 or Escape to stop",", marcado":", marked","Renglón {0}, celda {1}, punto {2}{3}":"Line {0}, cell {1}, dot {2}{3}","Lado de lectura (hoja volteada)":"Reading side (page turned over)","se lee → de izquierda a derecha":"read → from left to right","Toca":"Tap","Haz clic en":"Click","Los puntos 1, 2 y 3 están a la izquierda. {0} los agujeros para marcar los puntos.":"Dots 1, 2 and 3 are on the left. {0} the holes to mark the dots.","Así queda la hoja para leerla con los dedos. Vuelve a voltearla para seguir escribiendo.":"This is the page as it is read with the fingers. Turn it over again to keep writing.","En cada ventanilla, el punto 1 está arriba a la derecha. {0} los agujeros para marcar los puntos.":"In each cell, dot 1 is at the top right. {0} the holes to mark the dots.","Volver al lado de escritura":"Back to the writing side","La hoja está en blanco.":"The page is blank.","Punto {0} marcado":"Dot {0} marked","Punto {0} quitado":"Dot {0} removed","vacía":"empty","Renglón {0}, celda {1}: {2}":"Line {0}, cell {1}: {2}","Celda {0}: {1}":"Cell {0}: {1}","punto positivo":"upward writing","lado de lectura":"reading side","lado de escritura":"writing side","Regleta, {0}. {1}":"Slate, {0}. {1}","Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.":"Keys 1 to 6 mark the dots, Space moves forward, arrow keys to move around. P says where you are.","Estás en el lado de lectura: vuelve a voltear la hoja para escribir":"You are on the reading side: turn the page over again to write","Vuelve a voltear la hoja para escribir":"Turn the page over again to write","Final del renglón":"End of the line","Principio del renglón":"Beginning of the line","Primer renglón":"First line","Último renglón":"Last line","Palabra partida, sigue en este renglón. ":"Divided word, continues on this line. ","Palabra compuesta partida: repite el guion al comienzo. ":"Compound word divided: repeat the hyphen at the beginning. ","Palabra partida: {0}":"Divided word: {0}","Final del renglón. {0}":"End of the line. {0}","Ventanilla borrada":"Cell cleared","Desde aquí el renglón ya está en blanco: no hace falta insertar":"From here on the line is already blank: there is no need to insert","queda 1 cajetín libre":"1 free cell is left","quedan {0} cajetines libres":"{0} free cells are left","No hay espacio: al final del renglón solo {0}. Inserta un renglón en blanco o borra algo antes.":"Not enough room: only {0} at the end of the line. Insert a blank line or erase something first.","No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.":"No room: the line is full to the end. Insert a blank line or erase something first.","Cajetín en blanco insertado":"Blank cell inserted","cajetines en blanco insertados":"blank cells inserted","No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).":"No room: there is writing on the last line of the page. Erase it or use a larger page (Page › Custom size).","Renglón en blanco insertado. {0}":"Blank line inserted. {0}","No hay nada que deshacer":"There is nothing to undo","Deshecho":"Undone","Hoja de {0} celdas por {1} renglones":"Page of {0} cells by {1} lines","Hoja borrada (Control + Z para recuperarla)":"Page erased (Control + Z to recover it)","Regleta braille {0}-{1}-{2} {3}.{4}":"Braille slate {0}-{1}-{2} {3}.{4}","Guardado: {0}":"Saved: {0}","No se guardó":"Not saved","error":"error","No se pudo guardar aquí ({0})":"It could not be saved here ({0})","No se pudo guardar":"It could not be saved","La hoja está en blanco: no hay nada que guardar":"The page is blank: there is nothing to save","No se pudo leer el archivo":"The file could not be read","El archivo no es un trabajo de la regleta o de la Máquina Braille Virtual, ni braille Unicode o BRF":"The file is not work from the slate or the Virtual Braille Writer, nor Unicode braille or BRF","Abierto: {0}. Se muestra el lado de lectura.":"Opened: {0}. The reading side is shown.","en blanco":"blank","«{0}»":"“{0}”","mayúscula":"capital sign","signo no reconocido":"sign not recognized","Renglón {0}, celda {1}: escribió {2} ({3}, {4}); va {5} ({6}, {7}).":"Line {0}, cell {1}: you wrote {2} ({3}, {4}); it should be {5} ({6}, {7}).","1 corrección":"1 correction","{0} correcciones":"{0} corrections","Las ventanillas corregidas se ven en naranja.":"The corrected cells are shown in orange.","Trabajo abierto para revisar. Corrige los puntos en el lado de escritura o con Punto positivo; cada corrección aparece aquí.":"Work opened for review. Correct the dots on the writing side or with the upward-writing slate; each correction appears here.","Revisión de «{0}»: sin correcciones.":"Review of “{0}”: no corrections.","Revisión de «{0}»\n{1}":"Review of “{0}”\n{1}","Correcciones copiadas":"Corrections copied","No se pudo copiar":"It could not be copied","Tamaño personalizado: {0} × {1}…":"Custom size: {0} × {1}…","Idioma de la aplicación: español":"Application language: English","La hoja ya es de {0} celdas por {1} renglones":"The page already has {0} cells by {1} lines","En español":"In English","No hay voces en español en esta computadora":"There are no English voices on this computer","Otros idiomas (pronuncian mal el español)":"Other languages (they mispronounce English)","abcdefghij pq uv. Hola, me llamo Ana.":"abcdefghij pq uv. Hello, my name is Anna.","Este navegador no tiene voz":"This browser has no voice","la del navegador":"the browser’s","Voz: {0}, velocidad {1}":"Voice: {0}, speed {1}","La ventanilla ya está vacía":"The cell is already empty","Con punto positivo no hace falta voltear la hoja":"With the upward-writing slate there is no need to turn the page over","Lado de lectura":"Reading side","Se muestra lo que dice":"What it says is shown","Lo que dice se muestra al voltear la hoja":"What it says is shown when you turn the page over","No se muestra lo que dice":"What it says is not shown","Ventanilla grande activada":"Large cell on","Ventanilla grande desactivada":"Large cell off","Sonido de los puntos activado":"Dot sound on","Sonido de los puntos desactivado":"Dot sound off","Voz de la aplicación activada":"Application voice on","Voz de la aplicación desactivada: el texto lo leerá tu lector de pantalla":"Application voice off: your screen reader will read the text","Regleta común":"Standard slate","Colores normales":"Normal colors","Zoom normal (ahora {0})":"Normal zoom (now {0})","Zoom máximo: 200 %":"Maximum zoom: 200%","Zoom normal: 100 %":"Normal zoom: 100%","Zoom {0} %":"Zoom {0}%","renglón {0}, celda {1}":"line {0}, cell {1}","Punto {0}{1}":"Dot {0}{1}","Puntos de la ventanilla (lado de lectura: no se puede escribir)":"Dots of the cell (reading side: you cannot write here)","Ventanilla siguiente":"Next cell","Ventanilla anterior":"Previous cell","Se lee: {0}":"It reads: {0}","espacio. Palabra: {0}":"space. Word: {0}",". Renglón {0}":". Line {0}",". Fin de la hoja":". End of the page","Principio de la hoja":"Beginning of the page","Palabra: {0}{1}":"Word: {0}{1}","Final del texto: renglón {0}, celda {1}":"End of the text: line {0}, cell {1}","Principio del texto":"Beginning of the text","{0}Renglón {1}":"{0}Line {1}","Renglón {0}":"Line {0}","Es el último renglón":"This is the last line","Signo":"Sign","Braille":"Braille","Mayúsculas y números":"Capitals and numbers","Números (después del signo de número)":"Numbers (after the number sign)","Puntuación":"Punctuation"},"pt":{"Escribe braille punto a punto, como con regleta y punzón: de derecha a izquierda y en espejo. Luego voltea la hoja para leer lo que escribiste.":"Escreva braille ponto a ponto, como com reglete e punção: da direita para a esquerda e espelhado. Depois vire a folha para ler o que você escreveu.","Signo generador<br>(como se lee)":"Cela braille<br>(como se lê)","En la regleta común<br>(en espejo)":"Na reglete comum<br>(espelhada)","Cada computadora tiene sus propias voces. Elige una voz en español para que las letras y las palabras se pronuncien bien. La elección se guarda en esta computadora.":"Cada computador tem suas próprias vozes. Escolha uma voz em português para que as letras e as palavras sejam bem pronunciadas. A escolha fica salva neste computador.","Se dejan en blanco a partir de la ventanilla actual, y lo escrito desde ahí se corre hacia adelante en el mismo renglón.":"Elas ficam em branco a partir da cela atual, e o que está escrito daí em diante avança na mesma linha.","<b>Regleta común:<\/b> como con punzón, se escribe en el reverso de la hoja, de derecha a izquierda, y cada letra en espejo: en la ventanilla, los puntos 1, 2 y 3 están a la derecha y los puntos 4, 5 y 6 a la izquierda. Empieza por la ventanilla de la derecha de cada renglón.":"<b>Reglete comum:<\/b> como com o punção, escreve-se no verso da folha, da direita para a esquerda, e cada letra espelhada: na cela, os pontos 1, 2 e 3 ficam à direita e os pontos 4, 5 e 6 à esquerda. Comece pela cela da direita de cada linha.","<b>Voltear la hoja<\/b> muestra el lado de lectura, con los puntos en relieve y de izquierda a derecha. Ahí se comprueba si las letras quedaron bien.":"<b>Virar a folha<\/b> mostra o lado de leitura, com os pontos em relevo e da esquerda para a direita. Aí você confere se as letras ficaram certas.","<b>Punto positivo:<\/b> para las regletas de punto positivo, que escriben de izquierda a derecha como se lee.":"<b>Reglete positiva:<\/b> para as regletes que escrevem da esquerda para a direita, como se lê.","<b>Menús:<\/b> <kbd>F10<\/kbd> o <kbd>Alt<\/kbd> con la letra subrayada (<kbd>Alt<\/kbd> + <kbd>A<\/kbd> Archivo, <kbd>E<\/kbd> Edición, <kbd>V<\/kbd> Ver, <kbd>H<\/kbd> Hoja, <kbd>Y<\/kbd> Ayuda) abren la barra de menús; se recorre con las flechas, <kbd>Enter<\/kbd> elige y <kbd>Escape<\/kbd> vuelve a la regleta.":"<b>Menus:<\/b> <kbd>F10<\/kbd> ou <kbd>Alt<\/kbd> com a letra sublinhada (<kbd>Alt<\/kbd> + <kbd>A<\/kbd> Arquivo, <kbd>E<\/kbd> Editar, <kbd>V<\/kbd> Ver, <kbd>F<\/kbd> Folha, <kbd>J<\/kbd> Ajuda) abrem a barra de menus; percorra com as setas, <kbd>Enter<\/kbd> escolhe e <kbd>Esc<\/kbd> volta à reglete.","<b>Baja visión:<\/b> Ver › Fondo oscuro y letras blancas (<kbd>Control<\/kbd> + <kbd>Mayúsculas<\/kbd> + <kbd>C<\/kbd>) y el zoom (<kbd>Control<\/kbd> + <kbd>Más<\/kbd>, <kbd>Control<\/kbd> + <kbd>Menos<\/kbd>, <kbd>Control<\/kbd> + <kbd>0<\/kbd>). Con zoom, las ventanillas se agrandan y el renglón se recorre a los lados.":"<b>Baixa visão:<\/b> Ver › Fundo escuro e letras brancas (<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>C<\/kbd>) e o zoom (<kbd>Control<\/kbd> + <kbd>Mais<\/kbd>, <kbd>Control<\/kbd> + <kbd>Menos<\/kbd>, <kbd>Control<\/kbd> + <kbd>0<\/kbd>). Com zoom, as celas ficam maiores e a linha é percorrida para os lados.","<b>Celular o tableta:<\/b> abajo aparece la <b>ventanilla grande<\/b>, con los seis puntos grandes de la ventanilla actual: se tocan para marcarlos o quitarlos. Al pulsar <b>Siguiente<\/b> se dice la letra que quedó escrita, y al dejar un espacio, la palabra completa; <b>Anterior<\/b> dice la letra a la que se llega. Debajo de la ventanilla están las barras <b>Letras<\/b> y <b>Palabras<\/b>: pon el dedo en una de ellas y deslízalo <b>hacia arriba<\/b> para avanzar o <b>hacia abajo<\/b> para retroceder. El gesto es el mismo con VoiceOver (iPhone, iPad), con TalkBack (Android) y sin lector de pantalla. Los botones <b>Siguiente<\/b> y <b>Anterior<\/b> mueven la ventanilla (en la regleta común, la siguiente queda a la izquierda, como con el punzón). En la computadora se activa en Ver › Ventanilla grande.":"<b>Celular ou tablet:<\/b> embaixo aparece a <b>cela grande<\/b>, com os seis pontos grandes da cela atual: toque neles para marcar ou tirar. Ao pressionar <b>Próxima<\/b>, é dita a letra que ficou escrita e, ao deixar um espaço, a palavra completa; <b>Anterior<\/b> diz a letra a que se chega. Abaixo da cela ficam as barras <b>Letras<\/b> e <b>Palavras<\/b>: ponha o dedo em uma delas e deslize <b>para cima<\/b> para avançar ou <b>para baixo<\/b> para voltar. O gesto é o mesmo com o VoiceOver (iPhone, iPad), com o TalkBack (Android) e sem leitor de tela. Os botões <b>Próxima<\/b> e <b>Anterior<\/b> movem a cela (na reglete comum, a próxima fica à esquerda, como com o punção). No computador, ela é ativada em Ver › Cela grande.","<b>Leer en voz alta:<\/b> <b>Leer renglón<\/b> (<kbd>F7<\/kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja<\/b> (<kbd>F8<\/kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». En Ver › Voz y velocidad se elige la voz de la computadora y qué tan rápido lee; conviene elegir una voz en español. Para detener la lectura, <kbd>Escape<\/kbd>, la misma tecla otra vez (<kbd>F7<\/kbd> o <kbd>F8<\/kbd>) o el botón <b>Detener lectura<\/b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.":"<b>Ler em voz alta:<\/b> <b>Ler linha<\/b> (<kbd>F7<\/kbd>) lê a linha onde está a cela atual e <b>Ler folha<\/b> (<kbd>F8<\/kbd>) lê toda a folha, linha por linha, tal como será lida com os dedos. Um sinal que não é reconhecido é lido como “pontos” com seus números. Se você escreveu o alfabeto (por exemplo “abcdefg” ou “a b c d”), ou um grupo de letras sem vogais, é dito o nome de cada letra: “a, bê, cê, dê…”. Em Ver › Voz e velocidade você escolhe a voz do computador e a velocidade da leitura; convém escolher uma voz em português. Para parar a leitura, <kbd>Esc<\/kbd>, a mesma tecla outra vez (<kbd>F7<\/kbd> ou <kbd>F8<\/kbd>) ou o botão <b>Parar leitura<\/b>. Se você usa TalkBack ou VoiceOver no celular ou no tablet, desative Ver › Voz do aplicativo: assim as duas vozes não se misturam e o texto é lido pelo seu leitor de tela.","<b>Sonido:<\/b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.":"<b>Som:<\/b> cada ponto soa como o punção: um clique seco ao marcar e um mais suave ao tirar. Desative em Ver › Som ao marcar os pontos. No iPhone e no iPad com sistema anterior ao iOS 17, se a chave de silencioso estiver ativada, o clique não é ouvido.","<b>Teclado:<\/b> con la regleta seleccionada, las teclas <kbd>1<\/kbd> a <kbd>6<\/kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso<\/kbd> borra la ventanilla; <kbd>Control<\/kbd> + <kbd>Z<\/kbd> deshace.":"<b>Teclado:<\/b> com a reglete selecionada, as teclas <kbd>1<\/kbd> a <kbd>6<\/kbd> marcam ou tiram os pontos da cela atual; as setas movem a cela; <kbd>Backspace<\/kbd> apaga a cela; <kbd>Control<\/kbd> + <kbd>Z<\/kbd> desfaz.","<b>Palabras partidas:<\/b> si al final del renglón partes una palabra con guion (puntos 3 6) y la sigues al comienzo del renglón siguiente, la regleta la reconoce, como la Máquina Braille Virtual: al pulsar <kbd>Enter<\/kbd> avisa «palabra partida», al terminar la segunda parte (con <kbd>Espacio<\/kbd>) dice la palabra completa, y al leer el renglón o la hoja se añade «palabra partida: hermano». <b>Leer renglón<\/b> (<kbd>F7<\/kbd>) sugiere corregir la división si no respeta las sílabas (herm-ano) o deja una vocal sola. Si la palabra es compuesta con guion (teórico-práctico) y se parte por ese guion, el guion se repite al comienzo del renglón siguiente. Al mostrar lo que dice, cada parte queda en su renglón, como en el papel.":"<b>Palavras divididas:<\/b> se no final da linha você dividir uma palavra com hífen (pontos 3 6) e continuá-la no começo da linha seguinte, a reglete a reconhece, como a Máquina Braille Virtual: ao pressionar <kbd>Enter<\/kbd> avisa “palavra dividida”, ao terminar a segunda parte (com <kbd>Espaço<\/kbd>) diz a palavra completa, e ao ler a linha ou a folha acrescenta “palavra dividida: caderno”. <b>Ler linha<\/b> (<kbd>F7<\/kbd>) sugere corrigir a divisão se ela não respeita as sílabas (cad-erno) ou deixa uma vogal sozinha. Se a palavra é composta com hífen (guarda-chuva) e é dividida nesse hífen, ele é repetido no começo da linha seguinte. Ao mostrar o que diz, cada parte fica em sua linha, como no papel.","<b>Insertar:<\/b> si se olvidó una letra, no hace falta borrar lo que sigue. Pon la ventanilla donde va la letra y elige Edición › Insertar un cajetín en blanco (tecla <kbd>I<\/kbd>): lo escrito desde ahí se corre un cajetín hacia adelante y queda uno vacío para escribirla. Edición › Insertar varios cajetines en blanco deja los que elijas, y Edición › Insertar un renglón en blanco (<kbd>Mayús<\/kbd> + <kbd>I<\/kbd>) baja un renglón el resto de la hoja. Si lo que se corre no cabe en el renglón o en la hoja, no se inserta nada y se avisa, para no perder escritura. <kbd>Control<\/kbd> + <kbd>Z<\/kbd> deshace la inserción.":"<b>Inserir:<\/b> se você esqueceu uma letra, não é preciso apagar o que vem depois. Vá para a cela onde fica a letra e escolha Editar › Inserir uma cela em branco (tecla <kbd>I<\/kbd>): o que está escrito daí em diante avança uma cela e fica uma vazia para escrevê-la. Editar › Inserir várias celas em branco deixa quantas você escolher, e Editar › Inserir uma linha em branco (<kbd>Shift<\/kbd> + <kbd>I<\/kbd>) desce uma linha o resto da folha. Se o que avança não couber na linha ou na folha, nada é inserido e você é avisado, para não perder escrita. <kbd>Control<\/kbd> + <kbd>Z<\/kbd> desfaz a inserção.","<b>Con NVDA u otro lector de pantalla en la computadora:<\/b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P<\/kbd> repite dónde estás, y <kbd>Alt<\/kbd> + <kbd>R<\/kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H<\/kbd> de NVDA: el título es «Regleta para escribir».":"<b>Com o NVDA ou outro leitor de tela no computador:<\/b> ao abrir a reglete, o foco já está na primeira cela da linha 1, pronta para escrever. Ao se mover, são ditos a linha (quando muda), a cela e o que está escrito nela, por exemplo “Cela 3: a” ou “Cela 4: vazia”. <kbd>P<\/kbd> repete onde você está, e <kbd>Alt<\/kbd> + <kbd>R<\/kbd> leva você de volta à reglete a partir dos menus ou dos botões. Também se chega com a tecla <kbd>H<\/kbd> do NVDA: o título é “Reglete para escrever”.","<b>Guardar:<\/b> el botón <b>Guardar<\/b> o <kbd>Control<\/kbd> + <kbd>G<\/kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>G<\/kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.":"<b>Salvar:<\/b> o botão <b>Salvar<\/b> ou <kbd>Control<\/kbd> + <kbd>S<\/kbd> salva o trabalho no formato da Máquina Braille Virtual (.mbv): ele abre na reglete e na máquina. Arquivo › Salvar em braille Unicode (.txt) salva como texto braille; Arquivo › Salvar em BRF (<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>S<\/kbd>) salva para imprimir em uma impressora braille. A reglete começa sempre com a folha em branco; ao sair (Arquivo › Sair), pergunta se você quer salvar as alterações.","<b>Revisar un trabajo:<\/b> Archivo › Abrir trabajo carga un archivo guardado. Al corregir un punto, la ventanilla se marca en naranja y la corrección aparece en la lista de correcciones, que se puede copiar o guardar.":"<b>Revisar um trabalho:<\/b> Arquivo › Abrir trabalho carrega um arquivo salvo. Ao corrigir um ponto, a cela é marcada em laranja e a correção aparece na lista de correções, que pode ser copiada ou salva.","Al voltear la hoja, la aplicación muestra en tinta lo escrito con estos signos (braille integral). Un signo que no está en la tabla aparece como «¿?».":"Ao virar a folha, o aplicativo mostra em tinta o que foi escrito com estes sinais (braille integral, Grafia Braille para a Língua Portuguesa). Um sinal que não está na tabela aparece como “¿?”.","<kbd>1<\/kbd> a <kbd>6<\/kbd>: marcar o quitar el punto en la ventanilla actual":"<kbd>1<\/kbd> a <kbd>6<\/kbd>: marcar ou tirar o ponto na cela atual","<kbd>Alt<\/kbd> + <kbd>R<\/kbd>: ir a la regleta desde cualquier parte · <kbd>P<\/kbd>: decir el renglón, la celda y lo que tiene":"<kbd>Alt<\/kbd> + <kbd>R<\/kbd>: ir para a reglete de qualquer lugar · <kbd>P<\/kbd>: dizer a linha, a cela e o que ela contém","Flechas: mover la ventanilla · <kbd>Espacio<\/kbd>: ventanilla siguiente · <kbd>Enter<\/kbd>: renglón siguiente · <kbd>Supr<\/kbd> o <kbd>Retroceso<\/kbd>: borrar la ventanilla":"Setas: mover a cela · <kbd>Espaço<\/kbd>: próxima cela · <kbd>Enter<\/kbd>: próxima linha · <kbd>Delete<\/kbd> ou <kbd>Backspace<\/kbd>: apagar a cela","<kbd>I<\/kbd>: insertar un cajetín en blanco · <kbd>Mayús<\/kbd> + <kbd>I<\/kbd>: insertar un renglón en blanco":"<kbd>I<\/kbd>: inserir uma cela em branco · <kbd>Shift<\/kbd> + <kbd>I<\/kbd>: inserir uma linha em branco","<kbd>F2<\/kbd>: voltear la hoja · <kbd>F4<\/kbd>: mostrar lo que dice · <kbd>F7<\/kbd>: leer el renglón · <kbd>F8<\/kbd>: leer la hoja (la misma tecla otra vez, o <kbd>Escape<\/kbd>, detiene la lectura) · <kbd>F1<\/kbd>: ayuda · <kbd>F10<\/kbd>: barra de menús":"<kbd>F2<\/kbd>: virar a folha · <kbd>F4<\/kbd>: mostrar o que diz · <kbd>F7<\/kbd>: ler a linha · <kbd>F8<\/kbd>: ler a folha (a mesma tecla outra vez, ou <kbd>Esc<\/kbd>, para a leitura) · <kbd>F1<\/kbd>: ajuda · <kbd>F10<\/kbd>: barra de menus","<kbd>Control<\/kbd> + <kbd>G<\/kbd>: guardar (.mbv) · <kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>G<\/kbd>: guardar BRF · <kbd>Control<\/kbd> + <kbd>O<\/kbd>: abrir · <kbd>Control<\/kbd> + <kbd>Z<\/kbd>: deshacer":"<kbd>Control<\/kbd> + <kbd>S<\/kbd>: salvar (.mbv) · <kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>S<\/kbd>: salvar BRF · <kbd>Control<\/kbd> + <kbd>O<\/kbd>: abrir · <kbd>Control<\/kbd> + <kbd>Z<\/kbd>: desfazer","<kbd>Control<\/kbd> + <kbd>Mayús<\/kbd> + <kbd>C<\/kbd>: fondo oscuro · <kbd>Control<\/kbd> + <kbd>Más<\/kbd> / <kbd>Menos<\/kbd> / <kbd>0<\/kbd>: zoom":"<kbd>Control<\/kbd> + <kbd>Shift<\/kbd> + <kbd>C<\/kbd>: fundo escuro · <kbd>Control<\/kbd> + <kbd>Mais<\/kbd> / <kbd>Menos<\/kbd> / <kbd>0<\/kbd>: zoom","¿Deseas guardar los cambios de la hoja antes de salir? Si no los guardas, se perderán: la próxima vez la regleta empezará con una hoja en blanco.":"Deseja salvar as alterações da folha antes de sair? Se não salvar, elas serão perdidas: da próxima vez a reglete começará com uma folha em branco.","La hoja tiene cambios sin guardar. ¿Deseas guardarlos antes de abrir otro trabajo?":"A folha tem alterações não salvas. Deseja salvá-las antes de abrir outro trabalho?","Regleta y punzón en pantalla para aprender a formar las letras braille.":"Reglete e punção na tela para aprender a formar as letras braille.","Aplicación desarrollada por Soluciones Accesibles.":"Aplicativo desenvolvido por Soluciones Accesibles.","Contacto: <a href=\"mailto:solucionesaccesibles@hotmail.com\">solucionesaccesibles@hotmail.com<\/a>":"Contato: <a href=\"mailto:solucionesaccesibles@hotmail.com\">solucionesaccesibles@hotmail.com<\/a>","La próxima vez que abras la regleta empezará con una hoja en blanco. Para continuar un trabajo guardado, ábrelo con Archivo › Abrir trabajo (Control + O).":"Da próxima vez que você abrir a reglete, ela começará com uma folha em branco. Para continuar um trabalho salvo, abra-o com Arquivo › Abrir trabalho (Control + O).","Ya puedes cerrar esta pestaña.":"Você já pode fechar esta aba.","Regleta Braille Virtual":"Reglete Braille Virtual","Hoja nueva (borrar todo)…":"Folha nova (apagar tudo)…","Abrir trabajo…":"Abrir trabalho…","Ctrl+O":"Ctrl+O","Guardar (.mbv, como la Máquina Braille Virtual)":"Salvar (.mbv, como a Máquina Braille Virtual)","Ctrl+G":"Ctrl+S","Guardar en BRF (impresora braille)":"Salvar em BRF (impressora braille)","Ctrl+Mayús+G":"Ctrl+Shift+S","Guardar en braille Unicode (.txt)":"Salvar em braille Unicode (.txt)","Guardar el trabajo corregido":"Salvar o trabalho corrigido","Copiar las correcciones":"Copiar as correções","Salir":"Sair","Deshacer":"Desfazer","Ctrl+Z":"Ctrl+Z","Insertar un cajetín en blanco":"Inserir uma cela em branco","Insertar varios cajetines en blanco…":"Inserir várias celas em branco…","Insertar un renglón en blanco":"Inserir uma linha em branco","Mayús+I":"Shift+I","Borrar la ventanilla actual":"Apagar a cela atual","Supr":"Del","Borrar toda la hoja…":"Apagar toda a folha…","Voltear la hoja (lado de lectura)":"Virar a folha (lado de leitura)","Mostrar lo que dice":"Mostrar o que diz","Leer en voz alta el renglón":"Ler a linha em voz alta","Leer en voz alta toda la hoja":"Ler toda a folha em voz alta","Voz y velocidad…":"Voz e velocidade…","Voz de la aplicación (apágala si usas TalkBack o VoiceOver)":"Voz do aplicativo (desative se você usa TalkBack ou VoiceOver)","Números de los puntos":"Números dos pontos","Ventanilla grande (para pantallas táctiles)":"Cela grande (para telas sensíveis ao toque)","Sonido al marcar los puntos":"Som ao marcar os pontos","Fondo oscuro y letras blancas":"Fundo escuro e letras brancas","Ctrl+Mayús+C":"Ctrl+Shift+C","Aumentar zoom":"Aumentar zoom","Ctrl++":"Ctrl++","Reducir zoom":"Reduzir zoom","Ctrl+−":"Ctrl+−","Zoom normal (100 %)":"Zoom normal (100%)","Ctrl+0":"Ctrl+0","Idioma de la aplicación":"Idioma do aplicativo","Regleta común (en espejo, de derecha a izquierda)":"Reglete comum (espelhada, da direita para a esquerda)","Regleta de punto positivo":"Reglete positiva","A4: 28 celdas × 27 renglones":"A4: 28 celas × 27 linhas","A4: 30 celdas × 27 renglones":"A4: 30 celas × 27 linhas","Plantilla del curso: 18 × 8":"Modelo do curso: 18 × 8","Tamaño personalizado…":"Tamanho personalizado…","Cómo se usa":"Como usar","Atajos de teclado":"Atalhos de teclado","Tabla de signos":"Tabela de sinais","Acerca de la Regleta Braille Virtual":"Sobre a Reglete Braille Virtual","Voltear la hoja":"Virar a folha","Leer renglón":"Ler linha","Leer hoja":"Ler folha","Guardar":"Salvar","Voz y velocidad de la lectura en voz alta":"Voz e velocidade da leitura em voz alta","Voz":"Voz","Velocidad":"Velocidade","Lenta":"Lenta","Algo lenta":"Um pouco lenta","Normal":"Normal","Algo rápida":"Um pouco rápida","Rápida":"Rápida","Probar la voz":"Testar a voz","Cancelar":"Cancelar","Aceptar":"OK","Tamaño personalizado de la hoja":"Tamanho personalizado da folha","Celdas por renglón":"Celas por linha","Renglones":"Linhas","Insertar cajetines en blanco":"Inserir celas em branco","Cuántos cajetines":"Quantas celas","¿Borrar todos los puntos de la hoja?":"Apagar todos os pontos da folha?","Sí, borrar":"Sim, apagar","Lado de escritura":"Lado de escrita","·":"·","se escribe ← de derecha a izquierda":"escreve-se ← da direita para a esquerda","En cada ventanilla, el punto 1 está arriba a la derecha. Haz clic en los agujeros para marcar los puntos.":"Em cada cela, o ponto 1 fica em cima, à direita. Clique nos furos para marcar os pontos.","Regleta para escribir (Alt + R)":"Reglete para escrever (Alt + R)","Renglón":"Linha","Celda":"Cela","Puntos":"Pontos","Ventanilla grande ·":"Cela grande ·","renglón 1, celda 1":"linha 1, cela 1","Anterior":"Anterior","Siguiente":"Próxima","Letras":"Letras","↑ avanza · ↓ retrocede":"↑ avança · ↓ volta","Palabras":"Palavras","Renglón siguiente":"Próxima linha","Borrar ventanilla":"Apagar cela","Lo que dice la hoja (lado de lectura, braille integral)":"O que a folha diz (lado de leitura, braille integral)","Correcciones":"Correções","Cómo se usa la Regleta Braille Virtual":"Como usar a Reglete Braille Virtual","Signos que reconoce la aplicación":"Sinais que o aplicativo reconhece","Cerrar":"Fechar","Salir de la Regleta Braille Virtual":"Sair da Reglete Braille Virtual","Sí, guardar":"Sim, salvar","No":"Não","Abrir otro trabajo":"Abrir outro trabalho","No, abrir sin guardar":"Não, abrir sem salvar","Has salido de la Regleta Braille Virtual":"Você saiu da Reglete Braille Virtual","Volver a la Regleta Braille Virtual":"Voltar à Reglete Braille Virtual","Signo generador, como se lee: puntos 1, 2 y 3 en la columna izquierda, de arriba abajo; puntos 4, 5 y 6 en la columna derecha.":"Cela braille, como se lê: pontos 1, 2 e 3 na coluna da esquerda, de cima para baixo; pontos 4, 5 e 6 na coluna da direita.","Signo generador en la regleta común, en espejo: puntos 1, 2 y 3 en la columna derecha, de arriba abajo; puntos 4, 5 y 6 en la columna izquierda.":"Cela braille na reglete comum, espelhada: pontos 1, 2 e 3 na coluna da direita, de cima para baixo; pontos 4, 5 e 6 na coluna da esquerda.","Menú principal":"Menu principal","Archivo":"Arquivo","Edición":"Editar","Ver":"Ver","Hoja":"Folha","Ayuda":"Ajuda","Acciones rápidas":"Ações rápidas","Regleta":"Reglete","Puntos de la ventanilla":"Pontos da cela","Letras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder":"Letras. Deslize um dedo para cima para avançar, para baixo para voltar","Palabras. Desliza un dedo hacia arriba para avanzar, hacia abajo para retroceder":"Palavras. Deslize um dedo para cima para avançar, para baixo para voltar","regleta braille":"reglete braille"," (puntos {0}) ":" (pontos {0}) ","no se deja una vocal sola al final ni al comienzo del renglón":"não se deixa uma vogal sozinha no final nem no começo da linha","la división no respeta las sílabas ({0})":"a divisão não respeita as sílabas ({0})",", sigue en el renglón siguiente: {0}-{1}":", continua na linha seguinte: {0}-{1}",". Sugerencia: {0}":". Sugestão: {0}",", palabra partida: {0}{1}":", palavra dividida: {0}{1}","{0} mayúscula":"{0} maiúsculo","Detener lectura":"Parar leitura","Este navegador no tiene voz: {0}":"Este navegador não tem voz: {0}","espacio":"espaço","signo de mayúscula":"sinal de maiúscula","signo de número":"sinal de número","puntos {0}, signo no reconocido":"pontos {0}, sinal não reconhecido","puntos {0}":"pontos {0}"," puntos {0} ":" pontos {0} ","Lectura detenida":"Leitura interrompida","vacío":"vazia","Renglón {0}: {1}":"Linha {0}: {1}","Renglón {0}: {1}.":"Linha {0}: {1}.","La hoja está en blanco":"A folha está em branco","Leyendo la hoja. F8 o Escape para detener":"Lendo a folha. F8 ou Esc para parar",", marcado":", marcado","Renglón {0}, celda {1}, punto {2}{3}":"Linha {0}, cela {1}, ponto {2}{3}","Lado de lectura (hoja volteada)":"Lado de leitura (folha virada)","se lee → de izquierda a derecha":"lê-se → da esquerda para a direita","Toca":"Toque","Haz clic en":"Clique","Los puntos 1, 2 y 3 están a la izquierda. {0} los agujeros para marcar los puntos.":"Os pontos 1, 2 e 3 ficam à esquerda. {0} nos furos para marcar os pontos.","Así queda la hoja para leerla con los dedos. Vuelve a voltearla para seguir escribiendo.":"Assim fica a folha para ser lida com os dedos. Vire-a de novo para continuar escrevendo.","En cada ventanilla, el punto 1 está arriba a la derecha. {0} los agujeros para marcar los puntos.":"Em cada cela, o ponto 1 fica em cima, à direita. {0} nos furos para marcar os pontos.","Volver al lado de escritura":"Voltar ao lado de escrita","La hoja está en blanco.":"A folha está em branco.","Punto {0} marcado":"Ponto {0} marcado","Punto {0} quitado":"Ponto {0} retirado","vacía":"vazia","Renglón {0}, celda {1}: {2}":"Linha {0}, cela {1}: {2}","Celda {0}: {1}":"Cela {0}: {1}","punto positivo":"reglete positiva","lado de lectura":"lado de leitura","lado de escritura":"lado de escrita","Regleta, {0}. {1}":"Reglete, {0}. {1}","Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.":"As teclas 1 a 6 marcam os pontos, Espaço avança, setas para se mover. P diz onde você está.","Estás en el lado de lectura: vuelve a voltear la hoja para escribir":"Você está no lado de leitura: vire a folha de novo para escrever","Vuelve a voltear la hoja para escribir":"Vire a folha de novo para escrever","Final del renglón":"Final da linha","Principio del renglón":"Começo da linha","Primer renglón":"Primeira linha","Último renglón":"Última linha","Palabra partida, sigue en este renglón. ":"Palavra dividida, continua nesta linha. ","Palabra compuesta partida: repite el guion al comienzo. ":"Palavra composta dividida: repita o hífen no começo. ","Palabra partida: {0}":"Palavra dividida: {0}","Final del renglón. {0}":"Final da linha. {0}","Ventanilla borrada":"Cela apagada","Desde aquí el renglón ya está en blanco: no hace falta insertar":"Daqui em diante a linha já está em branco: não é preciso inserir","queda 1 cajetín libre":"resta 1 cela livre","quedan {0} cajetines libres":"restam {0} celas livres","No hay espacio: al final del renglón solo {0}. Inserta un renglón en blanco o borra algo antes.":"Não há espaço: no final da linha só {0}. Insira uma linha em branco ou apague algo antes.","No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.":"Não há espaço: a linha está escrita até o final. Insira uma linha em branco ou apague algo antes.","Cajetín en blanco insertado":"Cela em branco inserida","cajetines en blanco insertados":"celas em branco inseridas","No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).":"Não há espaço: a última linha da folha tem escrita. Apague-a ou use uma folha maior (Folha › Tamanho personalizado).","Renglón en blanco insertado. {0}":"Linha em branco inserida. {0}","No hay nada que deshacer":"Não há nada para desfazer","Deshecho":"Desfeito","Hoja de {0} celdas por {1} renglones":"Folha de {0} celas por {1} linhas","Hoja borrada (Control + Z para recuperarla)":"Folha apagada (Control + Z para recuperá-la)","Regleta braille {0}-{1}-{2} {3}.{4}":"Reglete braille {0}-{1}-{2} {3}.{4}","Guardado: {0}":"Salvo: {0}","No se guardó":"Não foi salvo","error":"erro","No se pudo guardar aquí ({0})":"Não foi possível salvar aqui ({0})","No se pudo guardar":"Não foi possível salvar","La hoja está en blanco: no hay nada que guardar":"A folha está em branco: não há nada para salvar","No se pudo leer el archivo":"Não foi possível ler o arquivo","El archivo no es un trabajo de la regleta o de la Máquina Braille Virtual, ni braille Unicode o BRF":"O arquivo não é um trabalho da reglete ou da Máquina Braille Virtual, nem braille Unicode ou BRF","Abierto: {0}. Se muestra el lado de lectura.":"Aberto: {0}. O lado de leitura é mostrado.","en blanco":"em branco","«{0}»":"“{0}”","mayúscula":"maiúscula","signo no reconocido":"sinal não reconhecido","Renglón {0}, celda {1}: escribió {2} ({3}, {4}); va {5} ({6}, {7}).":"Linha {0}, cela {1}: escreveu {2} ({3}, {4}); o certo é {5} ({6}, {7}).","1 corrección":"1 correção","{0} correcciones":"{0} correções","Las ventanillas corregidas se ven en naranja.":"As celas corrigidas aparecem em laranja.","Trabajo abierto para revisar. Corrige los puntos en el lado de escritura o con Punto positivo; cada corrección aparece aquí.":"Trabalho aberto para revisar. Corrija os pontos no lado de escrita ou com a reglete positiva; cada correção aparece aqui.","Revisión de «{0}»: sin correcciones.":"Revisão de “{0}”: sem correções.","Revisión de «{0}»\n{1}":"Revisão de “{0}”\n{1}","Correcciones copiadas":"Correções copiadas","No se pudo copiar":"Não foi possível copiar","Tamaño personalizado: {0} × {1}…":"Tamanho personalizado: {0} × {1}…","Idioma de la aplicación: español":"Idioma do aplicativo: português","La hoja ya es de {0} celdas por {1} renglones":"A folha já tem {0} celas por {1} linhas","En español":"Em português","No hay voces en español en esta computadora":"Não há vozes em português neste computador","Otros idiomas (pronuncian mal el español)":"Outros idiomas (pronunciam mal o português)","abcdefghij pq uv. Hola, me llamo Ana.":"abcdefghij pq uv. Olá, meu nome é Ana.","Este navegador no tiene voz":"Este navegador não tem voz","la del navegador":"a do navegador","Voz: {0}, velocidad {1}":"Voz: {0}, velocidade {1}","La ventanilla ya está vacía":"A cela já está vazia","Con punto positivo no hace falta voltear la hoja":"Com a reglete positiva não é preciso virar a folha","Lado de lectura":"Lado de leitura","Se muestra lo que dice":"O que diz é mostrado","Lo que dice se muestra al voltear la hoja":"O que diz é mostrado ao virar a folha","No se muestra lo que dice":"O que diz não é mostrado","Ventanilla grande activada":"Cela grande ativada","Ventanilla grande desactivada":"Cela grande desativada","Sonido de los puntos activado":"Som dos pontos ativado","Sonido de los puntos desactivado":"Som dos pontos desativado","Voz de la aplicación activada":"Voz do aplicativo ativada","Voz de la aplicación desactivada: el texto lo leerá tu lector de pantalla":"Voz do aplicativo desativada: o texto será lido pelo seu leitor de tela","Regleta común":"Reglete comum","Colores normales":"Cores normais","Zoom normal (ahora {0})":"Zoom normal (agora {0})","Zoom máximo: 200 %":"Zoom máximo: 200%","Zoom normal: 100 %":"Zoom normal: 100%","Zoom {0} %":"Zoom {0}%","renglón {0}, celda {1}":"linha {0}, cela {1}","Punto {0}{1}":"Ponto {0}{1}","Puntos de la ventanilla (lado de lectura: no se puede escribir)":"Pontos da cela (lado de leitura: não é possível escrever)","Ventanilla siguiente":"Próxima cela","Ventanilla anterior":"Cela anterior","Se lee: {0}":"Lê-se: {0}","espacio. Palabra: {0}":"espaço. Palavra: {0}",". Renglón {0}":". Linha {0}",". Fin de la hoja":". Fim da folha","Principio de la hoja":"Começo da folha","Palabra: {0}{1}":"Palavra: {0}{1}","Final del texto: renglón {0}, celda {1}":"Final do texto: linha {0}, cela {1}","Principio del texto":"Começo do texto","{0}Renglón {1}":"{0}Linha {1}","Renglón {0}":"Linha {0}","Es el último renglón":"É a última linha","Signo":"Sinal","Braille":"Braille","Mayúsculas y números":"Maiúsculas e números","Números (después del signo de número)":"Números (depois do sinal de número)","Puntuación":"Pontuação"}};
+const LANGS = ['es','en','pt'], LANG_KEY = 'regleta-lang', TAG = {es:'es', en:'en', pt:'pt-BR'};
+let LANG = (()=>{
+  const q = (/[?&]lang=(\w\w)/.exec(location.search)||[])[1]; if (LANGS.includes(q)) return q;
+  try{ const s = localStorage.getItem(LANG_KEY); if (LANGS.includes(s)) return s; }catch(e){}
+  const n = ((navigator.languages && navigator.languages[0]) || navigator.language || 'es').slice(0,2).toLowerCase();
+  return LANGS.includes(n) ? n : /^(ca|gl|eu)$/.test(n) ? 'es' : 'en';
+})();
+const MISS = {};
+const T$ = s => { if (LANG==='es') return s; const x = DIC[LANG][s]; if (x===undefined){ MISS[LANG+'|'+s] = 1; return s; } return x; };
+const F$ = (s, ...a) => T$(s).replace(/\{(\d)\}/g, (m,k)=>String(a[+k]));
+/* textos de la página: se guardan en español al empezar y se vuelven a poner al cambiar de idioma */
+const PAGE = [];
+(function collect(){
+  const push = (el, set, s)=>{ if (/[a-záéíóú]{2}|^ ?· /i.test(s)) PAGE.push({set, s}); };
+  const whole = 'dialog li, p, figcaption';
+  document.querySelectorAll(whole).forEach(el=>{ const s = el.innerHTML; if (s.trim()) push(el, v=>{ el.innerHTML = v; }, s); });
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());){
+    const p = n.parentElement; if (!p || p.closest(whole) || p.closest('script,style,title,.holder,.mb,#mLang')) continue;
+    const s = n.nodeValue; if (s.trim()) push(p, v=>{ n.nodeValue = v; }, s);
+  }
+  ['aria-label','aria-roledescription','aria-valuetext'].forEach(a=>document.querySelectorAll('['+a+']').forEach(el=>{ if (!el.closest('.holder')) push(el, v=>el.setAttribute(a, v), el.getAttribute(a)); }));
+})();
+/* barra de menús: nombre con su letra subrayada y tecla de cada idioma */
+const TOPNAMES = {mbFile:['<u>A</u>rchivo','<u>F</u>ile','<u>A</u>rquivo'], mbEdit:['<u>E</u>dición','<u>E</u>dit','<u>E</u>ditar'], mbView:['<u>V</u>er','<u>V</u>iew','<u>V</u>er'], mbSheet:['<u>H</u>oja','<u>P</u>age','<u>F</u>olha'], mbHelp:['A<u>y</u>uda','<u>H</u>elp','A<u>j</u>uda']};
+const accelOf = id => /<u>(.)<\/u>/.exec(TOPNAMES[id][LANGS.indexOf(LANG)])[1].toUpperCase();
+const slateKey = () => LANG==='en' ? 'S' : 'R';
+const TITLE = {es:'Regleta Braille Virtual', en:'Virtual Braille Slate (English)', pt:'Reglete Braille Virtual (Português)'};
+function applyLang(){
+  const k = LANGS.indexOf(LANG);
+  document.documentElement.lang = TAG[LANG]; document.title = TITLE[LANG];
+  PAGE.forEach(u=>{ const v = u.s.trim(); u.set(u.s.replace(v, ()=>T$(v))); });
+  for (const id in TOPNAMES){ const b = $(id); b.firstElementChild.innerHTML = TOPNAMES[id][k]; b.setAttribute('aria-keyshortcuts', 'Alt+'+accelOf(id)); }
+  const sv = LANG==='es' ? 'G' : 'S';
+  document.querySelector('[data-cmd="save"]').setAttribute('aria-keyshortcuts', 'Control+'+sv);
+  document.querySelector('[data-cmd="saveBrf"]').setAttribute('aria-keyshortcuts', 'Control+Shift+'+sv);
+  $('slate').setAttribute('aria-keyshortcuts', 'Alt+'+slateKey());
+}
+
+/* Braille de cada idioma. El español sigue con sus tablas de siempre (más abajo); aquí van las otras.
+   m: letras con diacrítico · one: signos de una celda · multi: signos de varias celdas [puntos, tinta, condición]
+   (b: solo al comienzo de palabra) · say: cómo se dice cada signo */
+const XB = {
+  en:{abc:'abcdefghijklmnopqrstuvwxyz', m:'', cap:'6',
+    one:[['2',','],['3','’'],['23',';'],['25',':'],['256','.'],['236','?'],['235','!'],['356','”'],['36','-']],
+    multi:[['256-256-256','…'],['5-126','('],['5-345',')'],['46-126','['],['46-345',']'],['456-34','/'],['5-35','*'],['4-1','@'],['4-12346','&'],['46-356','%'],['5-235','+'],['5-2356','='],['4-234','$'],['4-123','£'],['4-15','€'],['45-245','°'],['456-1456','#'],['6-36','—'],['6-2356','"'],['6-236','‘'],['6-356','’']],
+    say:{'“':'open quote','”':'close quote','‘':'open single quote','(':'open parenthesis',')':'close parenthesis','[':'open bracket',']':'close bracket','*':'asterisk','@':'at sign','-':'hyphen','—':'dash','/':'slash','"':'quote','&':'ampersand','%':'percent','+':'plus','=':'equals','$':'dollar sign','£':'pound sign','€':'euro','°':'degree sign','#':'number symbol','…':'ellipsis'},
+    name:{',':'comma','.':'period','’':'apostrophe',';':'semicolon',':':'colon','?':'question mark','!':'exclamation mark'}},
+  pt:{abc:'abcdefghijklmnopqrstuvwxyz', m:'á12356 é123456 í34 ó346 ú23456 à1246 â16 ê126 ô1456 ã345 õ246 ç12346 ü1256', cap:'46',
+    one:[['2',','],['3','.'],['23',';'],['25',':'],['26','?'],['235','!'],['236','"'],['36','-'],['35','*'],['156','@'],['2356','=']],
+    multi:[['3-3-3','…'],['126-3','(','b'],['6-345',')'],['12356-3','[','b'],['6-23456',']'],['456-356','%'],['36-36','—'],['6-236','‘','b'],['6-2','/'],['4-15','€']],
+    say:{'“':'abre aspas','”':'fecha aspas','‘':'aspa simples','(':'abre parênteses',')':'fecha parênteses','[':'abre colchetes',']':'fecha colchetes','*':'asterisco','@':'arroba','-':'hífen','—':'travessão','/':'barra','&':'e comercial','%':'por cento','=':'igual','$':'cifrão','€':'euro','…':'reticências'},
+    name:{',':'vírgula','.':'ponto','’':'apóstrofo',';':'ponto e vírgula',':':'dois pontos','?':'ponto de interrogação','!':'ponto de exclamação','"':'aspas'}}
+};
+const LNAMES = {pt:{a:'a',b:'bê',c:'cê',d:'dê',e:'é',f:'efe',g:'gê',h:'agá',i:'i',j:'jota',k:'cá',l:'ele',m:'eme',n:'ene',o:'ó',p:'pê',q:'quê',r:'erre',s:'esse',t:'tê',u:'u',v:'vê',w:'dáblio',x:'xis',y:'ípsilon',z:'zê',
+  'á':'a agudo','é':'e agudo','í':'i agudo','ó':'o agudo','ú':'u agudo','à':'a com crase','â':'a circunflexo','ê':'e circunflexo','ô':'o circunflexo','ã':'a com til','õ':'o com til','ç':'cê cedilha','ü':'u com trema'}};
+
 const BIT = n => 1 << (n-1);
 let COLS = 28, ROWS = 27;
 const PAPERS = {a4:[28,27], a4w:[30,27], curso:[18,8]};
@@ -485,7 +553,55 @@ const LET = {}; for (const k in L) LET[mk(L[k])] = k;
 const DIG = {}; 'abcdefghij'.split('').forEach((ch,i)=>{ DIG[mk(L[ch])] = String((i+1)%10); });
 const PUN = {[mk('2')]:',',[mk('3')]:'.',[mk('23')]:';',[mk('25')]:':',[mk('26')]:'?',[mk('235')]:'!',[mk('236')]:'"',[mk('126')]:'(',[mk('345')]:')',[mk('36')]:'-',[mk('35')]:'*',[mk('5')]:'@'};
 const CAP = mk('46'), NUM = mk('3456');
+for (const l in XB){ const B = XB[l], cells = d => d.split('-').map(mk);
+  B.let = {}; for (const ch of B.abc) B.let[mk(L[ch])] = ch;
+  B.m.split(' ').filter(Boolean).forEach(x=>{ B.let[mk(x.slice(1))] = x[0]; });
+  B.pun = {}; B.one.forEach(([d,t])=>{ B.pun[mk(d)] = t; }); B.capc = mk(B.cap);
+  B.seq = B.multi.map(([d,t,k])=>({c:cells(d), t, k})).sort((a,b)=>b.c.length-a.c.length); }
+const letOf = () => LANG==='es' ? LET : XB[LANG].let, punOf = () => LANG==='es' ? PUN : XB[LANG].pun, capOf = () => LANG==='es' ? CAP : XB[LANG].capc;
+/* inglés (UEB sin contracciones) y portugués: lo mismo que translateLine, con los signos de varias celdas en la última */
+const EN_MOD = {}; [['34','\u0301'],['16','\u0300'],['146','\u0302'],['25','\u0308'],['12456','\u0303'],['12346','\u0327']].forEach(([d,x])=>{ EN_MOD[mk(d)] = x; });
+function translateX(cells){
+  const B = XB[LANG], en = LANG==='en', N = cells.length, C2 = mk('2'), C3 = mk('3'), C5 = mk('5'), C6 = mk('6'), C45 = mk('45'), C56 = mk('56');
+  const DEC = en ? {[C2]:',', [mk('256')]:'.'} : {[C2]:',', [C3]:'.'};
+  const out = Array.from({length:N}, ()=>({t:''})); let i = 0, num = false, cap = '';
+  const nb = k => k<0 || k>=N || cells[k]===0;
+  const starts = k => nb(k-1) || /[“‘(\[\-—\/]/.test(out[k-1].t||' ') && !!out[k-1].t;      // comienzo de palabra
+  const up = t => { if (!cap) return t; if (cap==='one') cap = ''; return t.toUpperCase(); };
+  while (i<N){
+    const c = cells[i], n = cells[i+1];
+    if (c===0){ out[i++] = {t:' '}; num = false; if (cap!=='pass') cap = ''; continue; }
+    if (c===NUM){ num = true; i++; continue; }
+    if (num && DIG[c]!==undefined){ out[i++] = {t:DIG[c]}; continue; }
+    if (num && DEC[c] && DIG[n]!==undefined){ out[i++] = {t:DEC[c]}; continue; }
+    const wasNum = num || (i>0 && /^\d$/.test(out[i-1].t)); num = false;
+    /* indicador que separa el número de la letra que sigue (25cm): 56 en inglés, 5 o 56 en portugués */
+    if ((c===C56 && (en || wasNum) || (c===C5 && !en && wasNum)) && B.let[n]){ i++; continue; }
+    const m = B.seq.find(s=>s.c.every((x,k)=>cells[i+k]===x) && (s.k!=='b' || (starts(i) && !nb(i+s.c.length))));
+    if (m){ i += m.c.length; out[i-1] = {t:m.t}; if (cap==='word') cap = ''; continue; }
+    if (c===B.capc){
+      if (n===c && cells[i+2]===c){ cap = 'pass'; i += 3; continue; }
+      if (n===c){ cap = 'word'; i += 2; continue; }
+      if (en && n===C3 && cap){ cap = ''; i += 2; continue; }                                 // fin de las mayúsculas
+      if (B.let[n] || (en && n===C45)){ if (!cap) cap = 'one'; i++; continue; }
+      out[i++] = {t:''}; continue;
+    }
+    if (en && c===C45 && EN_MOD[n] && B.let[cells[i+2]]){ out[i+2] = {t:up((B.let[cells[i+2]]+EN_MOD[n]).normalize('NFC'))}; i += 3; continue; }
+    if (!en && c===mk('12346') && nb(i-1) && nb(i+1)){ out[i++] = {t:'&'}; continue; }
+    if (!en && c===C56 && (nb(i+1) || n===NUM)){ out[i++] = {t:'$'}; continue; }                // R$
+    if (!en && c===mk('126') && starts(i) && n===NUM){ out[i++] = {t:'('}; continue; }          // (25) con paréntesis simples
+    if (!en && c===mk('345') && wasNum){ out[i++] = {t:')'}; continue; }
+    if (!en && c===C3 && i>0 && /^\p{L}$/u.test(out[i-1].t) && B.let[n]){ out[i++] = {t:'’'}; continue; }   // d’água
+    if (B.let[c]!==undefined){ out[i++] = {t:up(B.let[c])}; continue; }
+    if (cap==='word') cap = '';
+    if (c===mk('236') && starts(i) && !nb(i+1)){ out[i++] = {t:'“'}; continue; }
+    if (B.pun[c]!==undefined){ out[i++] = {t:!en && c===mk('236') ? '”' : B.pun[c]}; continue; }
+    out[i++] = {t:'¿?', unk:true};
+  }
+  return out;
+}
 function translateLine(cells){
+  if (LANG!=='es') return translateX(cells);
   /* devuelve [{t, unk}] por celda; 0 = espacio */
   const out = []; let num = false, cap = 0, open = {'?':false,'!':false,'"':false};
   for (let i=0;i<cells.length;i++){
@@ -516,12 +632,12 @@ function lineText(r){
 /* ---------- Lectura en voz alta (como en la Máquina Braille Virtual) ----------
    Lee lo que dice la hoja en tinta, en orden de lectura, con la voz del navegador.
    Un signo que no se reconoce se lee como «puntos …» para que se pueda corregir. */
-const SAYPUN = {'¿':'abre interrogación','¡':'abre exclamación','“':'abre comillas','”':'cierra comillas','(':'abre paréntesis',')':'cierra paréntesis','*':'asterisco','@':'arroba','-':'guion'};
+const SAYPUN_ES = {'¿':'abre interrogación','¡':'abre exclamación','“':'abre comillas','”':'cierra comillas','(':'abre paréntesis',')':'cierra paréntesis','*':'asterisco','@':'arroba','-':'guion'};
 const dotsList = c => [1,2,3,4,5,6].filter(n=>c & BIT(n)).join(' ');
 function speakLine(r, check){
   const cells = grid[r]; let e = cells.length; while (e>0 && cells[e-1]===0) e--;
   const items = translateLine(cells.slice(0,e));
-  const t = items.map((it,i)=> it.unk ? ' (puntos '+dotsList(cells[i])+') ' : SAYPUN[it.t] ? ' '+SAYPUN[it.t]+' ' : it.t).join('')
+  const t = items.map((it,i)=> it.unk ? F$(" (puntos {0}) ", dotsList(cells[i])) : SAYPUNS[LANG][it.t] ? ' '+SAYPUNS[LANG][it.t]+' ' : it.t).join('')
     .replace(/ +/g,' ').replace(/ ([,.;:?!])/g,'$1').trim();
   return t ? sayable(t) + splitNote(r, check) : '';
 }
@@ -541,6 +657,7 @@ function lineSplit(r){
   let e = 0; while (e<b.length && b[e]!==0) e++;
   const tx = items => items.map(it=>it.t||'').join('');
   const tA = tx(translateLine(a).slice(s, a.length-1)), tB = tx(translateLine(b).slice(0, e));
+  if (translateLine(a)[a.length-1].t!=='-') return null;      // raya, no guion
   const part1 = tA.replace(/^[^\p{L}]+/u,''); if (!part1 || !/^\p{L}+$/u.test(part1)) return null;
   if (b[0]===C36){ const p2 = tB.replace(/^-/,'').match(/^\p{L}+/u); return p2 ? {kind:'compound', part1, part2:p2[0]} : null; }
   const m2 = tB.match(/^\p{L}+/u); if (!m2) return null;
@@ -548,13 +665,13 @@ function lineSplit(r){
 }
 /* Sílabas del castellano: posiciones donde se puede partir una palabra (las mismas reglas que la Máquina Braille Virtual) */
 function syllableBreaks(word){
-  const w = word.toLowerCase(), n = w.length, units = [];
+  const w = word.toLowerCase(), n = w.length, units = [], pt = LANG==='pt';
   for (let i=0;i<n;){
     const two = w.slice(i,i+2);
-    if (two==='ch' || two==='ll' || two==='rr'){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
-    if ((two==='qu' || two==='gu') && /[eéií]/.test(w[i+2]||'')){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    if (two==='ch' || (pt ? two==='lh' || two==='nh' : two==='ll' || two==='rr')){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    if ((two==='qu' || two==='gu') && /[eéêií]/.test(w[i+2]||'')){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
     const ch = w[i];
-    let t = /[aeoáéó]/.test(ch) ? 'S' : /[iuü]/.test(ch) ? 'W' : /[íú]/.test(ch) ? 'S' : 'C';
+    let t = pt && /[eo]/.test(ch) && /[ãõ]/.test(w[i-1]||'') ? 'W' : /[aeoáéóàâêôãõ]/.test(ch) ? 'S' : /[iuü]/.test(ch) ? 'W' : /[íú]/.test(ch) ? 'S' : 'C';
     if (ch==='y' && (i===n-1 || !/[aeiouáéíóúü]/.test(w[i+1]||''))) t = i>0 && /[aeiouáéíóú]/.test(w[i-1]) ? 'W' : 'C';
     units.push({s:ch, t, at:i}); i++;
   }
@@ -577,23 +694,28 @@ function syllableBreaks(word){
   return breaks;
 }
 const PREFIX_OK = /^(des|sub|in|en|ex|inter|super|trans|nos|vos|bien|mal|con|post|pre|re|semi|sobre|tras|hiper|anti|auto)$/;
+const PREFIX_PT = /^(des|sub|in|en|em|ex|inter|super|trans|bem|mal|con|com|pós|pré|pre|re|semi|sobre|hiper|anti|auto|bis)$/;
 function splitOk(word, k){
   const a = word.slice(0,k), b = word.slice(k);
-  if (/^[aeiouáéíóú]$/i.test(a) || /^[aeiouáéíóú]$/i.test(b)) return 'no se deja una vocal sola al final ni al comienzo del renglón';
+  if (LANG==='en') return a.length<2 || b.length<2 ? T$('no se deja una vocal sola al final ni al comienzo del renglón') : '';     // la división inglesa no sigue reglas fijas
+  if (LANG==='pt' && [a, b].some(x=>/^[aeiouáéíóúâêôãõà]$/i.test(x))) return T$('no se deja una vocal sola al final ni al comienzo del renglón');
+  if (LANG==='pt' && (PREFIX_PT.test(a.toLowerCase()) || (/[aeiouáéíóúâêôãõà]$/i.test(a) && /^[aeiouáéíóúâêô]./i.test(b) && !/ã[eo]|õe/i.test(a.slice(-1)+b[0])))) return '';   // ra-iz, sa-ída: hiatos
+  if (/^[aeiouáéíóú]$/i.test(a) || /^[aeiouáéíóú]$/i.test(b)) return T$('no se deja una vocal sola al final ni al comienzo del renglón');
   if (syllableBreaks(word).has(k) || PREFIX_OK.test(a.toLowerCase())) return '';
   const parts = []; let last = 0; [...syllableBreaks(word)].sort((x,y)=>x-y).forEach(p=>{ parts.push(word.slice(last,p)); last = p; }); parts.push(word.slice(last));
-  return 'la división no respeta las sílabas ('+parts.join('-')+')';
+  return F$("la división no respeta las sílabas ({0})", parts.join('-'));
 }
 function splitNote(r, check){
   const s = lineSplit(r); if (!s) return '';
-  if (s.kind==='compound') return ', sigue en el renglón siguiente: '+s.part1+'-'+s.part2;
+  if (s.kind==='compound') return F$(", sigue en el renglón siguiente: {0}-{1}", s.part1, s.part2);
   const why = check ? splitOk(s.word, s.part1.length) : '';
-  return ', palabra partida: '+s.word + (why ? '. Sugerencia: '+why : '');
+  return F$(", palabra partida: {0}{1}", s.word, why ? F$(". Sugerencia: {0}", why) : '');
 }
 /* ---------- El abecedario y las letras sueltas se deletrean ----------
    La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
    o un renglón de letras sueltas (a b c d…), se dice el nombre de cada letra: «a, be, ce, de…». */
-const ABC = 'abcdefghijklmnñopqrstuvwxyz';
+const ABC_ES = 'abcdefghijklmnñopqrstuvwxyz';
+const abcOf = () => LANG==='es' ? ABC_ES : XB[LANG].abc;
 /* LSEP separa las letras deletreadas: la voz de la aplicación dice cada letra en su propia emisión (si no, algunas voces
    toman «i.» o «u.» por una abreviatura y la juntan con la letra siguiente); para el lector de pantalla se cambia por un punto */
 const LSEP = '\u0002';
@@ -605,41 +727,46 @@ const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'
 const LPLAIN = {'bé':'be','cé':'ce','dé':'de','gé':'ge','pé':'pe','cú':'cu','té':'te'};
 let testVoice = null;   /* la voz que se está probando en Ver › Voz y velocidad */
 const plainVoice = () => { const v = testVoice || (voice ? esVoice : null); return !!(v && /google/i.test(v.name)); };
-const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); let n = LNAME[l] || ch; if (plainVoice() && LPLAIN[n]) n = LPLAIN[n]; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
+const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); let n = LANG==='es' ? LNAME[l] || ch : LANG==='pt' ? LNAMES.pt[l] || ch : l; if (LANG==='es' && plainVoice() && LPLAIN[n]) n = LPLAIN[n]; return ch!==l ? F$('{0} mayúscula', n) : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
 /* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
    el abecedario con un error (abcdfgh) y el profesor oye qué letra falta o está mal */
-function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
+function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0; const ABC = abcOf();
   for (let i=1;i<l.length;i++){ const a = ABC.indexOf(l[i-1]), b = ABC.indexOf(l[i]); if (a>=0 && b===a+1) ok++; }
   return ok===l.length-1 || (l.length>=5 && ok/(l.length-1)>=2/3); }
-const noVowel = w => w.length>=2 && !/[aeiouáéíóúü]/i.test(w);
+const ABBR = {en:/^(mrs?|ms|drs?|st|vs|jr|sr|hmm|shh|nth|cm|mm|km|kg|ml)$/i, pt:/^(srs?|drs?|jr|cm|mm|km|kg|ml)$/i};      // abreviaturas que la voz sabe leer
+const noVowel = w => LANG==='es' ? w.length>=2 && !/[aeiouáéíóúü]/i.test(w)
+  : w.length>=2 && !(LANG==='en' ? /[aeiouy]/i : /[aeiou]/i).test(w.normalize('NFD')) && !ABBR[LANG].test(w);
+/* palabras de un texto; en inglés y portugués el apóstrofo va dentro (don’t) */
+const wordRe = () => LANG==='es' ? /[a-záéíóúüñ]+/gi : /\p{L}+(?:’\p{L}+)*/gu;
 function sayable(text){
-  const words = text.match(/[a-záéíóúüñ]+/gi) || [];
+  const words = text.match(wordRe()) || [];
   /* renglón de letras sueltas (al menos tres): todas se deletrean */
   /* \u0001 marca el punto que se añade tras un deletreo: se quita si ya sigue un signo o si es el final */
   const tidy = t => t.replace(/\u0001(\s*)$/,'$1').replace(/\u0001(\s*[,.;:?!])/g,'$1').replace(/\u0001/g,'.');
-  if (words.length>=3 && words.every(w=>w.length===1)) return tidy(text.replace(/[a-záéíóúüñ]/gi, ch=>spell(ch)+'\u0001'));
-  return tidy(text.replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w)+'\u0001' : w));
+  if (words.length>=3 && words.every(w=>w.length===1)) return tidy(text.replace(LANG==='es' ? /[a-záéíóúüñ]/gi : /\p{L}/gu, ch=>spell(ch)+'\u0001'));
+  return tidy(text.replace(wordRe(), w=> isAbcRun(w) || noVowel(w) ? spell(w)+'\u0001' : w));
 }
 let esVoice = null, readingAll = false;
-let voiceName = '', voiceRate = 1;      /* Ver › Voz y velocidad (se guarda en cada computadora) */
+let voiceName = '', voiceRate = 1; const voiceNames = {es:'', en:'', pt:''};      /* Ver › Voz y velocidad (se guarda en cada computadora) */
 function pickVoice(){
   try{ const all = speechSynthesis.getVoices();
     if (voiceName){ const v = all.find(v=>v.name===voiceName); if (v){ esVoice = v; return; } }
-    const vs = all.filter(v=>/^es/i.test(v.lang)); if (!vs.length) return;
-    const pref = ['es-PE','es-419','es-MX','es-US','es-CO','es-AR','es-CL','es-ES'];
+    const vs = all.filter(v=>v.lang.slice(0,2).toLowerCase()===LANG); esVoice = null; if (!vs.length) return;
+    const pref = {es:['es-PE','es-419','es-MX','es-US','es-CO','es-AR','es-CL','es-ES'], en:['en-US','en-GB','en-CA','en-AU'], pt:['pt-BR','pt-PT']}[LANG];
     vs.sort((a,b)=>{ const ia = pref.indexOf(a.lang.replace('_','-')), ib = pref.indexOf(b.lang.replace('_','-'));
       return (ia<0?99:ia)-(ib<0?99:ib) || (b.localService?1:0)-(a.localService?1:0); });
     esVoice = vs[0]; }catch(e){}
 }
 if ('speechSynthesis' in window){ pickVoice(); try{ speechSynthesis.addEventListener('voiceschanged', pickVoice); }catch(e){} }
-function utter(text){ const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : 'es-ES'; if (esVoice) u.voice = esVoice; u.rate = voiceRate; return u; }
+const VTAG = {es:'es-ES', en:'en-US', pt:'pt-BR'};
+function utter(text){ const u = new SpeechSynthesisUtterance(text); u.lang = esVoice ? esVoice.lang : VTAG[LANG]; if (esVoice) u.voice = esVoice; u.rate = voiceRate; return u; }
 function stopReading(){ const was = readingAll; readingAll = false; try{ speechSynthesis.cancel(); }catch(e){} setReadBtns(); return was; }
 function setReadBtns(){ ['readAll','bReadAll'].forEach(id=>{ const b = $(id); if (!b) return;
-  b.firstChild.textContent = readingAll ? 'Detener lectura ' : (id==='readAll' ? 'Leer hoja ' : 'Leer hoja'); }); }
+  b.firstChild.textContent = (readingAll ? T$('Detener lectura') : T$('Leer hoja'))+(readingAll || id==='readAll' ? ' ' : ''); }); }
 function announce(text){ const el = $('sayLive'); el.textContent = ''; setTimeout(()=>{ el.textContent = plain(text); }, 60); }
 function speak(parts){
   if (!voice){ announce(parts.join(' ')); return; }   /* announce cambia LSEP por un punto */
-  if (!('speechSynthesis' in window)){ flash('Este navegador no tiene voz: '+plain(parts.join(' ')), true); return; }
+  if (!('speechSynthesis' in window)){ flash(F$("Este navegador no tiene voz: {0}", plain(parts.join(' '))), true); return; }
   try{ const s = speechSynthesis; s.cancel(); readingAll = parts.length>1;
     parts = parts.flatMap(t=>String(t).split(LSEP)).map(t=>t.trim()).filter(Boolean);
     parts.forEach((t,k)=>{ const u = utter(t); if (k===parts.length-1){ u.onend = u.onerror = ()=>{ readingAll = false; setReadBtns(); }; } s.speak(u); });
@@ -647,33 +774,35 @@ function speak(parts){
   }catch(e){ readingAll = false; setReadBtns(); }
 }
 /* Nombre de lo escrito en una ventanilla, según el renglón (mayúsculas, números, signos) */
-const NAMEP = Object.assign({',':'coma','.':'punto',';':'punto y coma',':':'dos puntos','?':'cierra interrogación','!':'cierra exclamación','"':'comillas'}, SAYPUN);
+const NAMEP_ES = Object.assign({',':'coma','.':'punto',';':'punto y coma',':':'dos puntos','?':'cierra interrogación','!':'cierra exclamación','"':'comillas'}, SAYPUN_ES);
+const SAYPUNS = {es:SAYPUN_ES}, NAMEPS = {es:NAMEP_ES};
+for (const l in XB){ SAYPUNS[l] = XB[l].say; NAMEPS[l] = Object.assign({}, XB[l].name, XB[l].say); }
 function cellName(r, c){
-  const v = grid[r][c]; if (!v) return 'espacio';
-  if (v===CAP) return 'signo de mayúscula'; if (v===NUM) return 'signo de número';
+  const v = grid[r][c]; if (!v) return T$('espacio');
+  if (v===capOf()) return T$('signo de mayúscula'); if (v===NUM) return T$('signo de número');
   const it = lineText(r)[c];
-  if (!it || it.unk) return 'puntos '+dotsList(v)+', signo no reconocido';
-  if (!it.t) return 'puntos '+dotsList(v);
-  if (NAMEP[it.t]) return NAMEP[it.t];
+  if (!it || it.unk) return F$("puntos {0}, signo no reconocido", dotsList(v));
+  if (!it.t) return F$("puntos {0}", dotsList(v));
+  if (NAMEPS[LANG][it.t]) return NAMEPS[LANG][it.t];
   if (/\d/.test(it.t)) return it.t;
-  if (it.t!==it.t.toLowerCase()) return it.t.toLowerCase()+' mayúscula';
+  if (it.t!==it.t.toLowerCase()) return F$('{0} mayúscula', it.t.toLowerCase());
   return it.t;
 }
 /* la palabra que termina justo antes de la ventanilla c */
-function wordBefore(r, c){ let s = c-1; while (s>=0 && grid[r][s]) s--; return lineText(r).slice(s+1, c).map((it,k)=>it.unk ? ' puntos '+dotsList(grid[r][s+1+k])+' ' : NAMEP[it.t] ? ' '+NAMEP[it.t]+' ' : it.t).join('').replace(/ +/g,' ').trim().replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w) : w); }
+function wordBefore(r, c){ let s = c-1; while (s>=0 && grid[r][s]) s--; return lineText(r).slice(s+1, c).map((it,k)=>it.unk ? F$(" puntos {0} ", dotsList(grid[r][s+1+k])) : NAMEPS[LANG][it.t] ? ' '+NAMEPS[LANG][it.t]+' ' : it.t).join('').replace(/ +/g,' ').trim().replace(wordRe(), w=> isAbcRun(w) || noVowel(w) ? spell(w) : w); }
 function echo(text){ stopReading(); speak([text]); }
 /* ¿la voz de la aplicación está hablando? */
 function talking(){ try{ return voice && 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){ return false; } }
 function readLine(){
-  if (talking()){ stopReading(); flash('Lectura detenida'); return; }     // F7 otra vez (o Escape) la detiene
+  if (talking()){ stopReading(); flash(T$('Lectura detenida')); return; }     // F7 otra vez (o Escape) la detiene
   stopReading(); const t = speakLine(cur.r, true);
-  speak(['Renglón '+(cur.r+1)+': '+(t || 'vacío')]);
+  speak([F$("Renglón {0}: {1}", cur.r+1, t || T$('vacío'))]);
 }
 function readAll(){
-  if (stopReading()){ flash('Lectura detenida'); return; }     // el mismo botón (o F8) la detiene
-  const parts = []; for (let r=0;r<ROWS;r++){ const t = speakLine(r); if (t) parts.push('Renglón '+(r+1)+': '+t.replace(/[.…]$/,'')+'.'); }
-  if (!parts.length){ speak(['La hoja está en blanco']); return; }
-  if (voice) flash('Leyendo la hoja. F8 o Escape para detener'); speak(parts);
+  if (stopReading()){ flash(T$('Lectura detenida')); return; }     // el mismo botón (o F8) la detiene
+  const parts = []; for (let r=0;r<ROWS;r++){ const t = speakLine(r); if (t) parts.push(F$("Renglón {0}: {1}.", r+1, t.replace(/[.…]$/,''))); }
+  if (!parts.length){ speak([T$('La hoja está en blanco')]); return; }
+  if (voice) flash(T$('Leyendo la hoja. F8 o Escape para detener')); speak(parts);
 }
 
 /* ---------- Dibujo ---------- */
@@ -712,7 +841,7 @@ function render(){
       for (const n of order){
         const d = document.createElement('button'); d.type = 'button'; d.className = 'dot'+((grid[r][c] & BIT(n))?' on':'');
         d.dataset.n = n; d.tabIndex = -1;
-        d.setAttribute('aria-label', 'Renglón '+(r+1)+', celda '+(c+1)+', punto '+n+((grid[r][c]&BIT(n))?', marcado':''));
+        d.setAttribute('aria-label', F$("Renglón {0}, celda {1}, punto {2}{3}", r+1, c+1, n, (grid[r][c]&BIT(n))?T$(', marcado'):''));
         cell.appendChild(d);
       }
       if (tr && tr[c] && tr[c].t && tr[c].t!==' '){ const s = document.createElement('span'); s.className = 'tr'; s.textContent = tr[c].t; s.setAttribute('aria-hidden','true'); cell.appendChild(s); }
@@ -721,12 +850,12 @@ function render(){
     if (mir) row.appendChild(rn);
     slate.appendChild(row);
   }
-  $('sideName').textContent = mode==='pos' ? 'Regleta de punto positivo' : flipped ? 'Lado de lectura (hoja volteada)' : 'Lado de escritura';
-  $('dirLbl').textContent = mode==='pos' || flipped ? 'se lee → de izquierda a derecha' : 'se escribe ← de derecha a izquierda';
-  $('sideHint').textContent = mode==='pos' ? 'Los puntos 1, 2 y 3 están a la izquierda. '+(touchScreen ? 'Toca' : 'Haz clic en')+' los agujeros para marcar los puntos.'
-    : flipped ? 'Así queda la hoja para leerla con los dedos. Vuelve a voltearla para seguir escribiendo.'
-    : 'En cada ventanilla, el punto 1 está arriba a la derecha. '+(touchScreen ? 'Toca' : 'Haz clic en')+' los agujeros para marcar los puntos.';
-  $('flip').textContent = flipped ? 'Volver al lado de escritura' : 'Voltear la hoja';
+  $('sideName').textContent = mode==='pos' ? T$('Regleta de punto positivo') : flipped ? T$('Lado de lectura (hoja volteada)') : T$('Lado de escritura');
+  $('dirLbl').textContent = mode==='pos' || flipped ? T$('se lee → de izquierda a derecha') : T$('se escribe ← de derecha a izquierda');
+  $('sideHint').textContent = mode==='pos' ? F$("Los puntos 1, 2 y 3 están a la izquierda. {0} los agujeros para marcar los puntos.", touchScreen ? T$('Toca') : T$('Haz clic en'))
+    : flipped ? T$('Así queda la hoja para leerla con los dedos. Vuelve a voltearla para seguir escribiendo.')
+    : F$("En cada ventanilla, el punto 1 está arriba a la derecha. {0} los agujeros para marcar los puntos.", touchScreen ? T$('Toca') : T$('Haz clic en'));
+  $('flip').textContent = flipped ? T$('Volver al lado de escritura') : T$('Voltear la hoja');
   $('flip').setAttribute('aria-pressed', flipped); $('flip').hidden = mode==='pos';
   $('mNeg').setAttribute('aria-pressed', mode==='neg'); $('mPos').setAttribute('aria-pressed', mode==='pos');
   syncMenus(); renderBig();
@@ -744,7 +873,7 @@ function renderSays(){
     lineText(r).forEach(it=>{ if (it.unk){ const s = document.createElement('span'); s.className = 'unk'; s.textContent = it.t; box.appendChild(s); } else box.appendChild(document.createTextNode(it.t)); });
     if (r<last) box.appendChild(document.createTextNode('\n'));
   }
-  if (grid.every(row=>row.every(x=>x===0))) box.textContent = 'La hoja está en blanco.';
+  if (grid.every(row=>row.every(x=>x===0))) box.textContent = T$('La hoja está en blanco.');
 }
 
 /* ---------- Sonido del punzón ----------
@@ -810,16 +939,16 @@ function pushUndo(){ undoStack.push(JSON.stringify(grid)); if (undoStack.length>
 function toggle(r, c, n){
   pushUndo(); grid[r][c] ^= BIT(n); cur = {r, c};
   clickSound(!!(grid[r][c]&BIT(n)));
-  flash(((grid[r][c]&BIT(n)) ? 'Punto '+n+' marcado' : 'Punto '+n+' quitado'));
+  flash(((grid[r][c]&BIT(n)) ? F$("Punto {0} marcado", n) : F$("Punto {0} quitado", n)));
   render();
 }
 
 /* ---------- Ubicación para el lector de pantalla (NVDA, JAWS, Narrador) ---------- */
-function cellSay(r, c){ return grid[r][c] ? cellName(r, c) : 'vacía'; }
-function posText(withRow){ return (withRow ? 'Renglón '+(cur.r+1)+', celda ' : 'Celda ')+(cur.c+1)+': '+cellSay(cur.r, cur.c); }
+function cellSay(r, c){ return grid[r][c] ? cellName(r, c) : T$('vacía'); }
+function posText(withRow){ return withRow ? F$('Renglón {0}, celda {1}: {2}', cur.r+1, cur.c+1, cellSay(cur.r, cur.c)) : F$('Celda {0}: {1}', cur.c+1, cellSay(cur.r, cur.c)); }
 function slateLabel(){
-  const side = mode==='pos' ? 'punto positivo' : flipped ? 'lado de lectura' : 'lado de escritura';
-  return 'Regleta, '+side+'. '+posText(true);
+  const side = mode==='pos' ? T$('punto positivo') : flipped ? T$('lado de lectura') : T$('lado de escritura');
+  return F$("Regleta, {0}. {1}", side, posText(true));
 }
 slate.addEventListener('blur', ()=>slate.setAttribute('aria-label', slateLabel()));
 /* lleva el foco a la regleta; si ya estaba ahí, dice la posición (si no, el lector la dice al recibir el foco) */
@@ -828,12 +957,12 @@ function goSlate(hint){
   slate.setAttribute('aria-label', slateLabel()); try{ slate.focus({preventScroll:true}); }catch(e){} showCur();
   if (was) announce(posText(true));
   if (hint){ let typed = false; slate.addEventListener('keydown', ()=>{ typed = true; }, {once:true});
-    setTimeout(()=>{ if (!typed) announce('Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.'); }, 1800); }
+    setTimeout(()=>{ if (!typed) announce(T$('Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.')); }, 1800); }
 }
 slate.addEventListener('click', e=>{
   const d = e.target.closest('.dot'), cell = e.target.closest('.cell');
   if (!cell) return;
-  if (flipped && mode==='neg'){ flash('Estás en el lado de lectura: vuelve a voltear la hoja para escribir', true); return; }
+  if (flipped && mode==='neg'){ flash(T$('Estás en el lado de lectura: vuelve a voltear la hoja para escribir'), true); return; }
   if (!d){ cur = {r:+cell.dataset.r, c:+cell.dataset.c}; render(); return; }
   toggle(+cell.dataset.r, +cell.dataset.c, +d.dataset.n);
   slate.focus({preventScroll:true});
@@ -843,7 +972,7 @@ slate.addEventListener('keydown', e=>{
   const k = e.key;
   if (/^[1-6]$/.test(k)){
     e.preventDefault();
-    if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return; }
+    if (flipped && mode==='neg'){ flash(T$('Vuelve a voltear la hoja para escribir'), true); return; }
     toggle(cur.r, cur.c, +k); return;
   }
   /* las flechas siguen la pantalla: en el lado de escritura de la regleta común, la izquierda es la celda siguiente */
@@ -851,46 +980,46 @@ slate.addEventListener('keydown', e=>{
   const go = (r, c, edge)=>{ e.preventDefault(); cur = {r:Math.max(0, Math.min(ROWS-1, r)), c:Math.max(0, Math.min(COLS-1, c))}; render();
     if (cur.r===was.r && cur.c===was.c){ announce(edge+'. '+posText(false)); return; }
     announce(posText(cur.r!==was.r)); };
-  if (k==='ArrowLeft') go(cur.r, cur.c + (mir?1:-1), mir ? 'Final del renglón' : 'Principio del renglón');
-  else if (k==='ArrowRight') go(cur.r, cur.c + (mir?-1:1), mir ? 'Principio del renglón' : 'Final del renglón');
-  else if (k==='ArrowUp') go(cur.r-1, cur.c, 'Primer renglón');
-  else if (k==='ArrowDown') go(cur.r+1, cur.c, 'Último renglón');
-  else if (k==='Home') go(cur.r, 0, 'Principio del renglón');
-  else if (k==='End') go(cur.r, COLS-1, 'Final del renglón');
-  else if (k==='Enter'){ go(cur.r+1, 0, 'Último renglón');
-    if (cur.r!==was.r){ const sp = lineSplit(was.r); if (sp) announce((sp.kind==='word' ? 'Palabra partida, sigue en este renglón. ' : 'Palabra compuesta partida: repite el guion al comienzo. ')+posText(true)); } }
+  if (k==='ArrowLeft') go(cur.r, cur.c + (mir?1:-1), mir ? T$('Final del renglón') : T$('Principio del renglón'));
+  else if (k==='ArrowRight') go(cur.r, cur.c + (mir?-1:1), mir ? T$('Principio del renglón') : T$('Final del renglón'));
+  else if (k==='ArrowUp') go(cur.r-1, cur.c, T$('Primer renglón'));
+  else if (k==='ArrowDown') go(cur.r+1, cur.c, T$('Último renglón'));
+  else if (k==='Home') go(cur.r, 0, T$('Principio del renglón'));
+  else if (k==='End') go(cur.r, COLS-1, T$('Final del renglón'));
+  else if (k==='Enter'){ go(cur.r+1, 0, T$('Último renglón'));
+    if (cur.r!==was.r){ const sp = lineSplit(was.r); if (sp) announce((sp.kind==='word' ? T$('Palabra partida, sigue en este renglón. ') : T$('Palabra compuesta partida: repite el guion al comienzo. '))+posText(true)); } }
   else if (k===' '){   /* como en la ventanilla grande: dice la letra que quedó escrita, o la palabra al dejar un espacio */
     let w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c);
     /* al terminar la segunda parte de una palabra partida se dice la palabra completa */
-    if (!grid[cur.r][cur.c] && cur.c>0 && grid[cur.r].slice(0, cur.c).every(x=>x)){ const sp = lineSplit(cur.r-1); if (sp && sp.kind==='word') w = 'Palabra partida: '+sp.word; }
-    e.preventDefault(); if (cur.c>=COLS-1){ announce('Final del renglón. '+posText(false)); return; }
+    if (!grid[cur.r][cur.c] && cur.c>0 && grid[cur.r].slice(0, cur.c).every(x=>x)){ const sp = lineSplit(cur.r-1); if (sp && sp.kind==='word') w = F$("Palabra partida: {0}", sp.word); }
+    e.preventDefault(); if (cur.c>=COLS-1){ announce(F$("Final del renglón. {0}", posText(false))); return; }
     cur = {r:cur.r, c:cur.c+1}; render(); announce((w ? w+'. ' : '')+posText(false)); }
   else if (k==='p' || k==='P'){ e.preventDefault(); announce(posText(true)); }
   else if (k==='i' || k==='I'){ e.preventDefault(); if (e.shiftKey) insertRow(); else insertCells(1); }
-  else if (k==='Backspace' || k==='Delete'){ e.preventDefault(); if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } }
+  else if (k==='Backspace' || k==='Delete'){ e.preventDefault(); if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash(T$('Ventanilla borrada')); render(); } }
 });
 /* Edición › Insertar: deja cajetines o un renglón en blanco y corre lo escrito hacia adelante.
    No se pierde nada: si lo que se correría no cabe en el renglón (o en la hoja), no se inserta y se avisa. */
 const plural = (n, uno, varios) => n===1 ? uno : n+' '+varios;
-function canWrite(){ if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return false; } return true; }
+function canWrite(){ if (flipped && mode==='neg'){ flash(T$('Vuelve a voltear la hoja para escribir'), true); return false; } return true; }
 function freeAtEnd(r){ let n = 0; for (let c=COLS-1; c>=0 && !grid[r][c]; c--) n++; return n; }
 function insertCells(n){
   if (!canWrite()) return;
   const row = grid[cur.r], free = freeAtEnd(cur.r), used = COLS - free;
-  if (cur.c >= used){ flash('Desde aquí el renglón ya está en blanco: no hace falta insertar'); return; }
+  if (cur.c >= used){ flash(T$('Desde aquí el renglón ya está en blanco: no hace falta insertar')); return; }
   if (n > free){
-    flash(free ? 'No hay espacio: al final del renglón solo '+(free===1 ? 'queda 1 cajetín libre' : 'quedan '+free+' cajetines libres')+'. Inserta un renglón en blanco o borra algo antes.'
-               : 'No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.', true);
+    flash(free ? F$("No hay espacio: al final del renglón solo {0}. Inserta un renglón en blanco o borra algo antes.", free===1 ? T$('queda 1 cajetín libre') : F$("quedan {0} cajetines libres", free))
+               : T$('No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.'), true);
     return;
   }
   pushUndo(); row.splice(cur.c, 0, ...Array(n).fill(0)); row.length = COLS;
-  render(); flash(plural(n, 'Cajetín en blanco insertado', 'cajetines en blanco insertados')+'. '+posText(false));
+  render(); flash(plural(n, T$('Cajetín en blanco insertado'), T$('cajetines en blanco insertados'))+'. '+posText(false));
 }
 function insertRow(){
   if (!canWrite()) return;
-  if (grid[ROWS-1].some(x=>x)){ flash('No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).', true); return; }
+  if (grid[ROWS-1].some(x=>x)){ flash(T$('No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).'), true); return; }
   pushUndo(); grid.splice(cur.r, 0, Array(COLS).fill(0)); grid.length = ROWS; cur = {r:cur.r, c:0};
-  render(); flash('Renglón en blanco insertado. '+posText(true));
+  render(); flash(F$("Renglón en blanco insertado. {0}", posText(true)));
 }
 $('dlgIns').addEventListener('close', ()=>{
   const d = $('dlgIns'); setTimeout(()=>{ backToSlate(); if (d.returnValue==='ok') insertCells(+$('insN').value); }, 0);
@@ -901,7 +1030,7 @@ function openInsert(){
   for (let i=1; i<=max; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); }
   sel.value = '1'; openDialog($('dlgIns'));
 }
-function undo(){ const s = undoStack.pop(); if (!s){ flash('No hay nada que deshacer', true); return; } grid = JSON.parse(s); flash('Deshecho'); render(); }
+function undo(){ const s = undoStack.pop(); if (!s){ flash(T$('No hay nada que deshacer'), true); return; } grid = JSON.parse(s); flash(T$('Deshecho')); render(); }
 $('undo').onclick = undo;
 
 let flashT = 0;
@@ -911,13 +1040,13 @@ function flash(t, err){ const m = $('msg'); m.textContent = t; m.classList.toggl
 $('mNeg').onclick = ()=>{ mode = 'neg'; render(); };
 $('mPos').onclick = ()=>{ mode = 'pos'; flipped = false; render(); };
 $('flip').onclick = ()=>{ flipped = !flipped; render(); };
-$('paper').onchange = ()=>{ const k = $('paper').value; if (!PAPERS[k]) return; pushUndo(); resize(PAPERS[k][0], PAPERS[k][1]); $('cols').value = COLS; $('rows').value = ROWS; render(); flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones'); };
+$('paper').onchange = ()=>{ const k = $('paper').value; if (!PAPERS[k]) return; pushUndo(); resize(PAPERS[k][0], PAPERS[k][1]); $('cols').value = COLS; $('rows').value = ROWS; render(); flash(F$("Hoja de {0} celdas por {1} renglones", COLS, ROWS)); };
 $('optNum').onchange = render; $('optTr').onchange = render;
 $('clear').onclick = ()=>{ $('confirmClear').hidden = false; $('clearNo').focus(); };
 $('clearNo').addEventListener('click', ()=>slate.focus({preventScroll:true}));
 $('clearYes').addEventListener('click', ()=>slate.focus({preventScroll:true}));
 $('clearNo').onclick = ()=>{ $('confirmClear').hidden = true; };
-$('clearYes').onclick = ()=>{ pushUndo(); grid = blank(); cur = {r:0,c:0}; $('confirmClear').hidden = true; flash('Hoja borrada (Control + Z para recuperarla)'); render(); };
+$('clearYes').onclick = ()=>{ pushUndo(); grid = blank(); cur = {r:0,c:0}; $('confirmClear').hidden = true; flash(T$('Hoja borrada (Control + Z para recuperarla)')); render(); };
 
 /* ---------- Guardar ---------- */
 const BRF_ASCII = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
@@ -926,10 +1055,11 @@ const toUnicode = () => usedLines().map(l=>l.map(c=>String.fromCharCode(0x2800+c
 const toBRF = () => usedLines().map(l=>l.map(c=>BRF_ASCII[c]).join('')).join('\r\n') + '\r\n';
 /* Formato de la Máquina Braille Virtual (.mbv): un JSON con cada renglón en braille Unicode.
    Lo que es propio de la regleta (tipo de regleta, celdas y renglones) va aparte, en «regleta»; la máquina lo ignora. */
+const SIGNO = {es:'integral', en:'en1', pt:'pt1'};      // así la Máquina Braille Virtual lo lee con el mismo braille
 function toMBV(name){
   const lines = usedLines(), U = l => l.map(c=>String.fromCharCode(0x2800+c)).join('');
-  const o = {formato:'maquina-braille-virtual', version:1, titulo:name||'', signografia:'integral',
-    signografias: lines.map(()=>'integral'), ancho: COLS, lineasPorHoja: ROWS, orientacion:'vertical', papel:'custom',
+  const o = {formato:'maquina-braille-virtual', version:1, titulo:name||'', signografia:SIGNO[LANG],
+    signografias: lines.map(()=>SIGNO[LANG]), ancho: COLS, lineasPorHoja: ROWS, orientacion:'vertical', papel:'custom',
     guardado: new Date().toISOString(), lineas: lines.map(U),
     regleta: {regleta: mode==='pos' ? 'punto positivo' : 'común', celdas: COLS, renglones: ROWS,
       alumno: $('student').value.trim(), ejercicio: $('exercise').value.trim()}};
@@ -954,23 +1084,23 @@ function baseName(suffix){
   const clean = s => s.trim().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').slice(0,60);
   const parts = [clean($('student').value), clean($('exercise').value)].filter(Boolean);
   const d = new Date(), p2 = n => String(n).padStart(2,'0');
-  return (parts.length ? parts.join(' - ') : 'Regleta braille '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())) + (suffix||'');
+  return (parts.length ? parts.join(' - ') : F$("Regleta braille {0}-{1}-{2} {3}.{4}", d.getFullYear(), p2(d.getMonth()+1), p2(d.getDate()), p2(d.getHours()), p2(d.getMinutes()))) + (suffix||'');
 }
 let dl = null; const dlReady = (async()=>{ try{ if (window.claude && claude.use) dl = await claude.use('downloads'); }catch(e){ dl = null; } })();
 async function offer(name, data){
   await dlReady;
   if (dl){
-    try{ await dl.save({filename:name, data}); flash('Guardado: '+name); return true; }
-    catch(e){ if (e && e.code==='declined') flash('No se guardó', true); else flash('No se pudo guardar aquí ('+(e && e.code || 'error')+')', true); }
+    try{ await dl.save({filename:name, data}); flash(F$("Guardado: {0}", name)); return true; }
+    catch(e){ if (e && e.code==='declined') flash(T$('No se guardó'), true); else flash(F$("No se pudo guardar aquí ({0})", e && e.code || T$('error')), true); }
     return false;
   }
   try{
     const blob = data instanceof Blob ? data : new Blob([data], {type: name.endsWith('.txt') ? 'text/plain;charset=utf-8' : 'application/octet-stream'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000); flash('Guardado: '+name); return true;
-  }catch(e){ flash('No se pudo guardar', true); return false; }
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000); flash(F$("Guardado: {0}", name)); return true;
+  }catch(e){ flash(T$('No se pudo guardar'), true); return false; }
 }
-function empty(){ if (grid.every(r=>r.every(x=>x===0))){ flash('La hoja está en blanco: no hay nada que guardar', true); return true; } return false; }
+function empty(){ if (grid.every(r=>r.every(x=>x===0))){ flash(T$('La hoja está en blanco: no hay nada que guardar'), true); return true; } return false; }
 /* Zip sin compresión de un solo archivo (dentro de Claude no se pueden descargar .brf sueltos) */
 const CRC = (()=>{ const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for (let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for (const x of b) c = CRC[(c^x)&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
@@ -1036,53 +1166,54 @@ $('fileIn').onchange = async ()=>{
   try{
     if (/\.zip$/i.test(f.name)){ const b = unzipFirst(await f.arrayBuffer()); if (!b) throw 0; text = String.fromCharCode(...b); }
     else text = await f.text();
-  }catch(e){ flash('No se pudo leer el archivo', true); return; }
+  }catch(e){ flash(T$('No se pudo leer el archivo'), true); return; }
   const mbv = parseMBV(text);
   const lines = mbv ? mbv.lines : parse(text);
-  if (!lines){ flash('El archivo no es un trabajo de la regleta o de la Máquina Braille Virtual, ni braille Unicode o BRF', true); return; }
+  if (!lines){ flash(T$('El archivo no es un trabajo de la regleta o de la Máquina Braille Virtual, ni braille Unicode o BRF'), true); return; }
   const cols = Math.max(mbv && mbv.cols>=10 && mbv.cols<=48 ? mbv.cols : COLS, ...lines.map(l=>l.length)),
         rows = Math.max(mbv && mbv.rows>=4 && mbv.rows<=40 ? mbv.rows : 0, lines.length, 4);
   COLS = cols; ROWS = rows;
   grid = Array.from({length:rows}, (_,r)=>Array.from({length:cols}, (_,c)=> (lines[r] && lines[r][c]) || 0));
   original = grid.map(r=>r.slice()); undoStack.length = 0;
   ensureOption($('cols'), cols); ensureOption($('rows'), rows); $('cols').value = cols; $('rows').value = rows;
-  const m = f.name.replace(/(\.(mbv|pks))?\.(mbv|pks|json|txt|brf|brl|zip)$/i,'').replace(/ \(corregido\)$/,'').split(' - ');
+  const m = f.name.replace(/(\.(mbv|pks))?\.(mbv|pks|json|txt|brf|brl|zip)$/i,'').replace(/ \((corregido|corrected|corrigido)\)$/,'').split(' - ');
   $('student').value = (mbv && mbv.student) || m[0] || ''; $('exercise').value = (mbv && mbv.exercise) || m.slice(1).join(' - ');
   if (mbv && mbv.mode) mode = mbv.mode;
   markSaved();
   flipped = mode==='neg'; cur = {r:0,c:0};
   $('optTr').checked = true;
-  flash('Abierto: '+f.name+'. Se muestra el lado de lectura.');
+  flash(F$("Abierto: {0}. Se muestra el lado de lectura.", f.name));
   render();
 };
 function ensureOption(sel, n){ if (![...sel.options].some(o=>+o.value===n)){ const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); } }
 
 /* Revisión: lista de ventanillas cambiadas respecto del archivo del estudiante */
 const U = c => String.fromCharCode(0x2800+c);
-const dotsTxt = c => c ? 'puntos '+[1,2,3,4,5,6].filter(n=>c&BIT(n)).join(' ') : 'en blanco';
-const name1 = c => c===0 ? 'espacio' : LET[c] ? '«'+LET[c]+'»' : PUN[c] ? '«'+PUN[c]+'»' : c===CAP ? 'mayúscula' : c===NUM ? 'signo de número' : 'signo no reconocido';
+const dotsTxt = c => c ? F$("puntos {0}", [1,2,3,4,5,6].filter(n=>c&BIT(n)).join(' ')) : T$('en blanco');
+const name1 = c => c===0 ? T$('espacio') : letOf()[c] ? F$("«{0}»", letOf()[c]) : punOf()[c] ? F$("«{0}»", punOf()[c]) : c===capOf() ? T$('mayúscula') : c===NUM ? T$('signo de número') : T$('signo no reconocido');
 function changes(){
   const out = []; if (!original) return out;
   for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) if (original[r][c]!==grid[r][c]) out.push({r, c, a:original[r][c], b:grid[r][c]});
   return out;
 }
+const revLine = (x, cell) => F$('Renglón {0}, celda {1}: escribió {2} ({3}, {4}); va {5} ({6}, {7}).', x.r+1, x.c+1, cell(U(x.a)), name1(x.a), dotsTxt(x.a), cell(U(x.b)), name1(x.b), dotsTxt(x.b));
 function renderReview(){
   const p = $('reviewPanel'); p.hidden = !original; if (!original) return;
   const ch = changes(), list = $('revList'); list.innerHTML = '';
-  $('revInfo').textContent = ch.length ? ch.length+(ch.length===1?' corrección':' correcciones')+'. Las ventanillas corregidas se ven en naranja.' : 'Trabajo abierto para revisar. Corrige los puntos en el lado de escritura o con Punto positivo; cada corrección aparece aquí.';
+  $('revInfo').textContent = ch.length ? (ch.length===1 ? T$('1 corrección') : F$('{0} correcciones', ch.length))+'. '+T$('Las ventanillas corregidas se ven en naranja.') : T$('Trabajo abierto para revisar. Corrige los puntos en el lado de escritura o con Punto positivo; cada corrección aparece aquí.');
   ch.forEach(x=>{ const li = document.createElement('li');
-    li.innerHTML = 'Renglón '+(x.r+1)+', celda '+(x.c+1)+': escribió <span class="cells-inline">'+U(x.a)+'</span> ('+name1(x.a)+', '+dotsTxt(x.a)+'); va <span class="cells-inline">'+U(x.b)+'</span> ('+name1(x.b)+', '+dotsTxt(x.b)+').';
+    li.innerHTML = revLine(x, u=>'<span class="cells-inline">'+u+'</span>');
     list.appendChild(li); });
 }
 function reviewText(){
   const ch = changes(); const who = baseName('');
-  if (!ch.length) return 'Revisión de «'+who+'»: sin correcciones.';
-  return 'Revisión de «'+who+'»\n' + ch.map((x,i)=>(i+1)+'. Renglón '+(x.r+1)+', celda '+(x.c+1)+': escribió '+U(x.a)+' ('+name1(x.a)+', '+dotsTxt(x.a)+'); va '+U(x.b)+' ('+name1(x.b)+', '+dotsTxt(x.b)+').').join('\n');
+  if (!ch.length) return F$("Revisión de «{0}»: sin correcciones.", who);
+  return F$("Revisión de «{0}»\n{1}", who, ch.map((x,i)=>(i+1)+'. '+revLine(x, u=>u)).join('\n'));
 }
 $('copyRev').onclick = async ()=>{
   const t = reviewText();
-  try{ await navigator.clipboard.writeText(t); flash('Correcciones copiadas'); }
-  catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); flash('Correcciones copiadas'); }catch(_){ flash('No se pudo copiar', true); } ta.remove(); }
+  try{ await navigator.clipboard.writeText(t); flash(T$('Correcciones copiadas')); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); flash(T$('Correcciones copiadas')); }catch(_){ flash(T$('No se pudo copiar'), true); } ta.remove(); }
 };
 $('saveRev').onclick = ()=>saveWork(' (corregido)');
 
@@ -1092,7 +1223,7 @@ $('saveRev').onclick = ()=>saveWork(' (corregido)');
 const TOPS = [...document.querySelectorAll('#menubar .mb')];
 const menuOf = top => $(top.getAttribute('aria-controls'));
 const itemsOf = menu => [...menu.querySelectorAll('[role^="menuitem"]')].filter(b=>!b.closest('li').hidden);
-const ACCEL = {KeyA:'mbFile', KeyE:'mbEdit', KeyV:'mbView', KeyH:'mbSheet', KeyY:'mbHelp'};
+const topByCode = code => TOPS.find(t=>'Key'+accelOf(t.id)===code);
 function focusTop(top){ TOPS.forEach(t=>t.tabIndex = t===top ? 0 : -1); top.focus(); }
 function closeMenus(){ TOPS.forEach(t=>{ t.setAttribute('aria-expanded','false'); menuOf(t).hidden = true; }); }
 function openMenu(top, which){
@@ -1104,48 +1235,56 @@ function backToSlate(){ try{ slate.focus({preventScroll:true}); }catch(e){} }
 function setCheck(cmd, on, radio){ const b = document.querySelector('[data-cmd="'+cmd+'"]'); if (!b) return; b.setAttribute('aria-checked', !!on); b.querySelector('.ck').textContent = on ? (radio ? '●' : '✓') : ''; }
 function syncMenus(){
   setCheck('flip', flipped); setCheck('optTr', $('optTr').checked); setCheck('optNum', $('optNum').checked); setCheck('contrast', contrast); setCheck('bigCell', bigOn()); setCheck('sound', sound); setCheck('voice', voice);
+  LANGS.forEach(l=>setCheck('lang-'+l, l===LANG, 1));
   setCheck('modeNeg', mode==='neg', 1); setCheck('modePos', mode==='pos', 1);
   const k = Object.keys(PAPERS).find(k=>PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS);
   setCheck('paperA4', k==='a4', 1); setCheck('paperA4w', k==='a4w', 1); setCheck('paperCurso', k==='curso', 1); setCheck('paperCustom', !k, 1);
-  const cu = document.querySelector('[data-cmd="paperCustom"]'); cu.lastChild.textContent = k ? 'Tamaño personalizado…' : 'Tamaño personalizado: '+COLS+' × '+ROWS+'…';
+  const cu = document.querySelector('[data-cmd="paperCustom"]'); cu.lastChild.textContent = k ? T$('Tamaño personalizado…') : F$("Tamaño personalizado: {0} × {1}…", COLS, ROWS);
   document.querySelector('[data-cmd="flip"]').closest('li').hidden = mode==='pos';
   document.querySelector('[data-cmd="saveRev"]').closest('li').hidden = !original;
   document.querySelector('[data-cmd="copyRev"]').closest('li').hidden = !original;
   $('sepRev').hidden = !original;
 }
+function setLang(l){
+  if (l===LANG) return;
+  stopReading(); LANG = l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  voiceName = voiceNames[l]; esVoice = null; pickVoice();
+  applyLang(); buildSigns(); $('says').lang = TAG[l]; applyZoom(); setReadBtns(); render();
+  slate.setAttribute('aria-label', slateLabel()); flash(T$('Idioma de la aplicación: español'));
+}
 function setPaper(k){
-  if (PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS){ flash('La hoja ya es de '+COLS+' celdas por '+ROWS+' renglones'); return; }
+  if (PAPERS[k][0]===COLS && PAPERS[k][1]===ROWS){ flash(F$("La hoja ya es de {0} celdas por {1} renglones", COLS, ROWS)); return; }
   pushUndo(); resize(PAPERS[k][0], PAPERS[k][1]); $('cols').value = COLS; $('rows').value = ROWS; render(); persist();
-  flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones');
+  flash(F$("Hoja de {0} celdas por {1} renglones", COLS, ROWS));
 }
 function openDialog(d){ closeMenus(); try{ d.showModal(); }catch(e){ d.setAttribute('open',''); } }
 $('dlgSize').addEventListener('close', ()=>{
   const d = $('dlgSize');
   if (d.returnValue==='ok'){ const c = +$('cols').value, r = +$('rows').value;
-    if (c!==COLS || r!==ROWS){ pushUndo(); resize(c, r); render(); persist(); flash('Hoja de '+COLS+' celdas por '+ROWS+' renglones'); } }
+    if (c!==COLS || r!==ROWS){ pushUndo(); resize(c, r); render(); persist(); flash(F$("Hoja de {0} celdas por {1} renglones", COLS, ROWS)); } }
   else { $('cols').value = COLS; $('rows').value = ROWS; }
   setTimeout(backToSlate, 0);
 });
 function fillVoices(){
   const sel = $('vSel'); sel.innerHTML = ''; let all = [];
   try{ all = speechSynthesis.getVoices(); }catch(e){}
-  const es = all.filter(v=>/^es/i.test(v.lang)), other = all.filter(v=>!/^es/i.test(v.lang));
+  const es = all.filter(v=>v.lang.slice(0,2).toLowerCase()===LANG), other = all.filter(v=>v.lang.slice(0,2).toLowerCase()!==LANG);
   const add = (v, grp)=>{ const o = document.createElement('option'); o.value = v.name; o.textContent = v.name.replace(/^Microsoft /,'')+' ('+v.lang+')'; grp.appendChild(o); };
-  const g1 = document.createElement('optgroup'); g1.label = 'En español'; es.forEach(v=>add(v, g1));
-  if (es.length) sel.appendChild(g1); else { const o = document.createElement('option'); o.value = ''; o.textContent = 'No hay voces en español en esta computadora'; sel.appendChild(o); }
-  const g2 = document.createElement('optgroup'); g2.label = 'Otros idiomas (pronuncian mal el español)'; other.forEach(v=>add(v, g2)); if (other.length) sel.appendChild(g2);
+  const g1 = document.createElement('optgroup'); g1.label = T$('En español'); es.forEach(v=>add(v, g1));
+  if (es.length) sel.appendChild(g1); else { const o = document.createElement('option'); o.value = ''; o.textContent = T$('No hay voces en español en esta computadora'); sel.appendChild(o); }
+  const g2 = document.createElement('optgroup'); g2.label = T$('Otros idiomas (pronuncian mal el español)'); other.forEach(v=>add(v, g2)); if (other.length) sel.appendChild(g2);
   sel.value = esVoice ? esVoice.name : (es[0] ? es[0].name : '');
 }
 $('vTest').addEventListener('click', ()=>{
   try{ const v = speechSynthesis.getVoices().find(v=>v.name===$('vSel').value); speechSynthesis.cancel();
-    testVoice = v || null; const txt = sayable('abcdefghij pq uv. Hola, me llamo Ana.'); testVoice = null;
+    testVoice = v || null; const txt = sayable(T$('abcdefghij pq uv. Hola, me llamo Ana.')); testVoice = null;
     txt.split(LSEP).forEach(t=>{ const u = new SpeechSynthesisUtterance(t.trim());
-      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES'; u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }); }catch(e){ flash('Este navegador no tiene voz', true); }
+      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = VTAG[LANG]; u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }); }catch(e){ flash(T$('Este navegador no tiene voz'), true); }
 });
 $('dlgVoice').addEventListener('close', ()=>{
   if ($('dlgVoice').returnValue==='ok'){
-    voiceName = $('vSel').value; voiceRate = +$('vRate').value || 1; pickVoice(); savePrefs();
-    flash('Voz: '+(esVoice ? esVoice.name.replace(/^Microsoft /,'') : 'la del navegador')+', velocidad '+$('vRate').selectedOptions[0].textContent.toLowerCase());
+    voiceName = voiceNames[LANG] = $('vSel').value; voiceRate = +$('vRate').value || 1; pickVoice(); savePrefs();
+    flash(F$("Voz: {0}, velocidad {1}", esVoice ? esVoice.name.replace(/^Microsoft /,'') : T$('la del navegador'), $('vRate').selectedOptions[0].textContent.toLowerCase()));
   }
   try{ speechSynthesis.cancel(); }catch(e){}
   setTimeout(backToSlate, 0);
@@ -1157,17 +1296,18 @@ const COMMANDS = {
   saveRev: ()=>clickBtn('saveRev'), copyRev: ()=>clickBtn('copyRev'),
   mbv: ()=>{ location.href = 'https://soluciones-accesibles.github.io/maquina-braille/'; },
   undo, insCell: ()=>insertCells(1), insCells: ()=>openInsert(), insRow: ()=>insertRow(),
-  clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } else flash('La ventanilla ya está vacía'); },
-  flip: ()=>{ if (mode==='pos'){ flash('Con punto positivo no hace falta voltear la hoja'); return; } clickBtn('flip'); flash(flipped ? 'Lado de lectura' : 'Lado de escritura'); },
-  optTr: ()=>{ $('optTr').checked = !$('optTr').checked; render(); flash($('optTr').checked ? (flipped||mode==='pos' ? 'Se muestra lo que dice' : 'Lo que dice se muestra al voltear la hoja') : 'No se muestra lo que dice'); },
+  clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash(T$('Ventanilla borrada')); render(); } else flash(T$('La ventanilla ya está vacía')); },
+  flip: ()=>{ if (mode==='pos'){ flash(T$('Con punto positivo no hace falta voltear la hoja')); return; } clickBtn('flip'); flash(flipped ? T$('Lado de lectura') : T$('Lado de escritura')); },
+  optTr: ()=>{ $('optTr').checked = !$('optTr').checked; render(); flash($('optTr').checked ? (flipped||mode==='pos' ? T$('Se muestra lo que dice') : T$('Lo que dice se muestra al voltear la hoja')) : T$('No se muestra lo que dice')); },
   optNum: ()=>{ $('optNum').checked = !$('optNum').checked; render(); persist(); },
-  bigCell: ()=>{ bigPref = !bigOn(); savePrefs(); render(); flash(bigOn() ? 'Ventanilla grande activada' : 'Ventanilla grande desactivada'); },
-  sound: ()=>{ sound = !sound; savePrefs(); syncMenus(); if (sound) clickSound(true); flash(sound ? 'Sonido de los puntos activado' : 'Sonido de los puntos desactivado'); },
+  bigCell: ()=>{ bigPref = !bigOn(); savePrefs(); render(); flash(bigOn() ? T$('Ventanilla grande activada') : T$('Ventanilla grande desactivada')); },
+  sound: ()=>{ sound = !sound; savePrefs(); syncMenus(); if (sound) clickSound(true); flash(sound ? T$('Sonido de los puntos activado') : T$('Sonido de los puntos desactivado')); },
   readLine: ()=>readLine(), readAll: ()=>readAll(),
   voicePick: ()=>{ fillVoices(); $('vRate').value = String(voiceRate); openDialog($('dlgVoice')); },
-  voice: ()=>{ voice = !voice; if (!voice) stopReading(); savePrefs(); syncMenus(); flash(voice ? 'Voz de la aplicación activada' : 'Voz de la aplicación desactivada: el texto lo leerá tu lector de pantalla'); },
+  voice: ()=>{ voice = !voice; if (!voice) stopReading(); savePrefs(); syncMenus(); flash(voice ? T$('Voz de la aplicación activada') : T$('Voz de la aplicación desactivada: el texto lo leerá tu lector de pantalla')); },
   contrast: ()=>toggleContrast(), zoomIn: ()=>setZoom(+1), zoomOut: ()=>setZoom(-1), zoomReset: ()=>setZoom(0),
-  modeNeg: ()=>{ clickBtn('mNeg'); persist(); flash('Regleta común'); }, modePos: ()=>{ clickBtn('mPos'); persist(); flash('Regleta de punto positivo'); },
+  'lang-es': ()=>setLang('es'), 'lang-en': ()=>setLang('en'), 'lang-pt': ()=>setLang('pt'),
+  modeNeg: ()=>{ clickBtn('mNeg'); persist(); flash(T$('Regleta común')); }, modePos: ()=>{ clickBtn('mPos'); persist(); flash(T$('Regleta de punto positivo')); },
   paperA4: ()=>setPaper('a4'), paperA4w: ()=>setPaper('a4w'), paperCurso: ()=>setPaper('curso'),
   paperCustom: ()=>{ $('cols').value = COLS; $('rows').value = ROWS; openDialog($('dlgSize')); },
   help: ()=>{ openDialog($('dlgHelp')); $('dlgHelp').scrollTop = 0; },
@@ -1175,6 +1315,7 @@ const COMMANDS = {
 };
 const OPENS = {insCells:1, voicePick:1, signs:1, new:1, open:1, exit:1, paperCustom:1, help:1, keys:1, about:1, mbv:1};
 function runCmd(cmd){ closeMenus(); if (!OPENS[cmd]) backToSlate(); COMMANDS[cmd](); }
+if (LANG!=='es') applyLang();
 TOPS.forEach((top, i)=>{
   top.addEventListener('click', ()=>{ top.getAttribute('aria-expanded')==='true' ? (closeMenus(), focusTop(top)) : openMenu(top, 'first'); });
   top.addEventListener('keydown', e=>{
@@ -1209,23 +1350,23 @@ $('menubar').addEventListener('focusout', e=>{ if (!$('menubar').contains(e.rela
 
 /* Ver › Fondo oscuro y letras blancas, y zoom de 100 % a 200 % (agranda toda la aplicación, como en la Máquina Braille Virtual) */
 const PREFS = 'regleta-virtual-prefs';
-function savePrefs(){ try{ localStorage.setItem(PREFS, JSON.stringify({contrast, zoom, big:bigPref, sound, voice, voiceName, voiceRate})); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PREFS, JSON.stringify({contrast, zoom, big:bigPref, sound, voice, voiceName:voiceNames.es, voiceEn:voiceNames.en, voicePt:voiceNames.pt, voiceRate})); }catch(e){} }
 function applyContrast(){ if (contrast) document.documentElement.setAttribute('data-contrast','hc'); else document.documentElement.removeAttribute('data-contrast'); setCheck('contrast', contrast); }
-function toggleContrast(){ contrast = !contrast; applyContrast(); savePrefs(); flash(contrast ? 'Fondo oscuro y letras blancas' : 'Colores normales'); }
+function toggleContrast(){ contrast = !contrast; applyContrast(); savePrefs(); flash(contrast ? T$('Fondo oscuro y letras blancas') : T$('Colores normales')); }
 function applyZoom(){
-  const app = document.querySelector('.app'), pct = Math.round(zoom*100)+' %';
+  const app = document.querySelector('.app'), pct = Math.round(zoom*100)+(LANG==='es' ? ' %' : '%');
   app.style.setProperty('--z', zoom);
-  $('zoomLbl').textContent = zoom===1 ? 'Zoom normal (100 %)' : 'Zoom normal (ahora '+pct+')';
+  $('zoomLbl').textContent = zoom===1 ? T$('Zoom normal (100 %)') : F$("Zoom normal (ahora {0})", pct);
   fitCells(); showCur();
 }
 function showCur(){ const c = slate.querySelector('.cell.cur'); if (c) try{ c.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){} }
 function setZoom(dir){
   const z = dir===0 ? 1 : Math.round((zoom + dir*0.1)*10)/10;
-  if (z>2){ flash('Zoom máximo: 200 %'); return; }
-  if (z<1){ flash('Zoom normal: 100 %'); return; }
-  zoom = z; applyZoom(); savePrefs(); flash('Zoom '+Math.round(zoom*100)+' %');
+  if (z>2){ flash(T$('Zoom máximo: 200 %')); return; }
+  if (z<1){ flash(T$('Zoom normal: 100 %')); return; }
+  zoom = z; applyZoom(); savePrefs(); flash(F$("Zoom {0} %", Math.round(zoom*100)));
 }
-try{ const pr = JSON.parse(localStorage.getItem(PREFS)||'null'); if (pr){ if (typeof pr.big==='boolean') bigPref = pr.big; contrast = !!pr.contrast; sound = pr.sound!==false; voice = pr.voice!==false; voiceName = pr.voiceName || ''; voiceRate = Math.min(1.5, Math.max(0.5, +pr.voiceRate || 1)); try{ pickVoice(); }catch(e){} zoom = Math.min(2, Math.max(1, +pr.zoom||1)); } }catch(e){}
+try{ const pr = JSON.parse(localStorage.getItem(PREFS)||'null'); if (pr){ if (typeof pr.big==='boolean') bigPref = pr.big; contrast = !!pr.contrast; sound = pr.sound!==false; voice = pr.voice!==false; voiceNames.es = pr.voiceName || ''; voiceNames.en = pr.voiceEn || ''; voiceNames.pt = pr.voicePt || ''; voiceName = voiceNames[LANG]; voiceRate = Math.min(1.5, Math.max(0.5, +pr.voiceRate || 1)); try{ pickVoice(); }catch(e){} zoom = Math.min(2, Math.max(1, +pr.zoom||1)); } }catch(e){}
 applyContrast(); applyZoom();
 /* en la computadora, la regleta empieza con el foco para escribir con el teclado enseguida */
 if (!touchScreen){
@@ -1241,8 +1382,8 @@ if (!touchScreen){
 /* Teclado general */
 window.addEventListener('keydown', e=>{
   if (e.target && e.target.closest && e.target.closest('dialog')) return;          // los diálogos usan su teclado normal
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code==='KeyR'){ e.preventDefault(); goSlate(); return; }
-  if (e.altKey && !e.ctrlKey && !e.metaKey && ACCEL[e.code]){ e.preventDefault(); openMenu($(ACCEL[e.code]), 'first'); return; }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code==='Key'+slateKey()){ e.preventDefault(); goSlate(); return; }
+  if (e.altKey && !e.ctrlKey && !e.metaKey && topByCode(e.code)){ e.preventDefault(); openMenu(topByCode(e.code), 'first'); return; }
   if (e.key==='F10' && !e.shiftKey){ e.preventDefault();
     if ($('menubar').contains(document.activeElement)){ closeMenus(); backToSlate(); } else { closeMenus(); focusTop($('mbFile')); } return; }
   if (e.key==='F1'){ e.preventDefault(); runCmd('help'); return; }
@@ -1251,7 +1392,7 @@ window.addEventListener('keydown', e=>{
     if (e.key==='-' || e.code==='NumpadSubtract'){ e.preventDefault(); setZoom(-1); return; }
     if ((e.key==='0' || e.code==='Numpad0') && !e.shiftKey){ e.preventDefault(); setZoom(0); return; }
     if (e.shiftKey && e.code==='KeyC'){ e.preventDefault(); closeMenus(); toggleContrast(); return; }
-    if (e.code==='KeyG'){ e.preventDefault(); closeMenus(); if (!e.repeat) runCmd(e.shiftKey ? 'saveBrf' : 'save'); return; }
+    if (e.code==='KeyG' || (LANG!=='es' && e.code==='KeyS')){ e.preventDefault(); closeMenus(); if (!e.repeat) runCmd(e.shiftKey ? 'saveBrf' : 'save'); return; }
     if (e.code==='KeyO' && !e.shiftKey){ e.preventDefault(); closeMenus(); if (!e.repeat) runCmd('open'); return; }
     if (e.code==='KeyZ' && !e.shiftKey && !(e.target && /^(INPUT|SELECT)$/.test(e.target.tagName))){ e.preventDefault(); undo(); return; }
   }
@@ -1260,14 +1401,14 @@ window.addEventListener('keydown', e=>{
   /* las teclas 1 a 6 marcan puntos aunque el foco esté en un botón o en la página: llevan el foco a la regleta */
   if (/^[1-6]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !slate.contains(e.target) && !$('big').contains(e.target)){
     e.preventDefault(); slate.focus({preventScroll:true});
-    if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return; }
+    if (flipped && mode==='neg'){ flash(T$('Vuelve a voltear la hoja para escribir'), true); return; }
     toggle(cur.r, cur.c, +e.key); showCur(); return;
   }
   if (e.key==='F2'){ e.preventDefault(); runCmd('flip'); return; }
   if (e.key==='F4'){ e.preventDefault(); runCmd('optTr'); return; }
   if (e.key==='F7'){ e.preventDefault(); if (!e.repeat) readLine(); return; }
   if (e.key==='F8'){ e.preventDefault(); if (!e.repeat) readAll(); return; }
-  if (e.key==='Escape' && (readingAll || talking())){ e.preventDefault(); stopReading(); flash('Lectura detenida'); return; }
+  if (e.key==='Escape' && (readingAll || talking())){ e.preventDefault(); stopReading(); flash(T$('Lectura detenida')); return; }
 }, true);
 slate.addEventListener('keydown', ()=>setTimeout(showCur, 0));
 
@@ -1297,21 +1438,21 @@ $('exitBack').onclick = ()=>{
 function renderBig(){
   const box = $('big'); box.hidden = !bigOn(); document.body.classList.toggle('has-big', !box.hidden); if (box.hidden) return;
   const mir = writingMirrored(), readSide = flipped && mode==='neg', v = grid[cur.r][cur.c];
-  $('bigPos').textContent = 'renglón '+(cur.r+1)+', celda '+(cur.c+1);
+  $('bigPos').textContent = F$("renglón {0}, celda {1}", cur.r+1, cur.c+1);
   const order = mir ? [4,1,5,2,6,3] : [1,4,2,5,3,6];
   $('bigCell').querySelectorAll('.bdot').forEach(b=>{
     const n = +b.dataset.n, on = !!(v & BIT(n));
     b.style.order = order.indexOf(n); b.classList.toggle('on', on);
-    b.setAttribute('aria-label', 'Punto '+n+(on ? ', marcado' : '')); b.disabled = readSide;
+    b.setAttribute('aria-label', F$("Punto {0}{1}", n, on ? T$(', marcado') : '')); b.disabled = readSide;
   });
-  $('bigCell').setAttribute('aria-label', readSide ? 'Puntos de la ventanilla (lado de lectura: no se puede escribir)' : 'Puntos de la ventanilla');
+  $('bigCell').setAttribute('aria-label', readSide ? T$('Puntos de la ventanilla (lado de lectura: no se puede escribir)') : T$('Puntos de la ventanilla'));
   /* la ventanilla siguiente queda hacia donde avanza la escritura: a la izquierda en el lado de escritura de la regleta común */
   $('bNext').style.order = mir ? 0 : 2; $('bPrev').style.order = mir ? 2 : 0; $('bigCell').style.order = 1;
   $('bNextAr').textContent = mir ? '←' : '→'; $('bPrevAr').textContent = mir ? '→' : '←';
-  $('bNext').setAttribute('aria-label', 'Ventanilla siguiente'); $('bPrev').setAttribute('aria-label', 'Ventanilla anterior');
-  const t = v ? (LET[v] || PUN[v] || (v===CAP ? 'mayúscula' : v===NUM ? 'signo de número' : '')) : '';
-  $('bigSays').textContent = readSide && v ? 'Se lee: '+(t ? '«'+t+'»' : 'signo no reconocido') : '';
-  $('bFlip').hidden = mode==='pos'; $('bFlip').textContent = flipped ? 'Volver al lado de escritura' : 'Voltear la hoja';
+  $('bNext').setAttribute('aria-label', T$('Ventanilla siguiente')); $('bPrev').setAttribute('aria-label', T$('Ventanilla anterior'));
+  const t = v ? (letOf()[v] || punOf()[v] || (v===capOf() ? T$('mayúscula') : v===NUM ? T$('signo de número') : '')) : '';
+  $('bigSays').textContent = readSide && v ? F$("Se lee: {0}", t ? F$("«{0}»", t) : T$('signo no reconocido')) : '';
+  $('bFlip').hidden = mode==='pos'; $('bFlip').textContent = flipped ? T$('Volver al lado de escritura') : T$('Voltear la hoja');
 }
 /* Lo que se dice al moverse: con los controles ajustables lo lee el lector de pantalla (aria-valuetext);
    con los botones y los gestos, la voz de la aplicación o el lector */
@@ -1324,13 +1465,13 @@ function navSay(msg, adj){
 function bigMove(d, adj){
   let msg = '';
   if (d>0){ const was = cur; msg = cellName(was.r, was.c);
-    if (!grid[was.r][was.c]){ const w = wordBefore(was.r, was.c); if (w) msg = 'espacio. Palabra: '+w; } }
-  let {r, c} = cur; c += d;
-  if (c>=COLS){ if (r<ROWS-1){ r++; c = 0; msg += '. Renglón '+(r+1); } else { c = COLS-1; msg += '. Fin de la hoja'; } }
-  else if (c<0){ if (r>0){ r--; c = COLS-1; } else { c = 0; msg = 'Principio de la hoja'; } }
+    if (!grid[was.r][was.c]){ const w = wordBefore(was.r, was.c); if (w) msg = F$("espacio. Palabra: {0}", w); } }
+  const cur0 = cur; let {r, c} = cur; c += d;
+  if (c>=COLS){ if (r<ROWS-1){ r++; c = 0; msg += F$(". Renglón {0}", r+1); } else { c = COLS-1; msg += T$('. Fin de la hoja'); } }
+  else if (c<0){ if (r>0){ r--; c = COLS-1; } else { c = 0; msg = T$('Principio de la hoja'); } }
   const rowChange = r!==cur.r;
   cur = {r, c}; render(); showCur();
-  if (d<0 && msg!=='Principio de la hoja') msg = cellName(r, c) + (rowChange ? '. Renglón '+(r+1) : '');
+  if (d<0 && (r!==cur0.r || c!==cur0.c)) msg = cellName(r, c) + (rowChange ? F$(". Renglón {0}", r+1) : '');
   navSay(msg, adj);
 }
 /* Palabras: grupos de ventanillas escritas sin espacio, en toda la hoja */
@@ -1342,19 +1483,19 @@ function wordsOfSheet(){
 }
 function wordMove(d, adj){
   const ws = wordsOfSheet(), lin = cur.r*COLS+cur.c, L = w => w.r*COLS+w.s;
-  if (!ws.length){ navSay('La hoja está en blanco', adj); return; }
+  if (!ws.length){ navSay(T$('La hoja está en blanco'), adj); return; }
   let t = null, msg = '';
   if (d>0) t = ws.find(w=>L(w)>lin);
   else { const before = ws.filter(w=>L(w)<lin); t = before[before.length-1]; }
   if (t){
     const rowChange = t.r!==cur.r; cur = {r:t.r, c:t.s};
-    msg = 'Palabra: '+wordBefore(t.r, t.e+1) + (rowChange ? '. Renglón '+(t.r+1) : '');
+    msg = F$("Palabra: {0}{1}", wordBefore(t.r, t.e+1), rowChange ? F$(". Renglón {0}", t.r+1) : '');
   } else if (d>0){
     /* después de la última palabra: deja un espacio y queda lista la ventanilla para seguir escribiendo */
     const last = ws[ws.length-1]; let r = last.r, c = last.e+2;
     if (c>=COLS){ if (r<ROWS-1){ r++; c = 0; } else c = COLS-1; }
-    cur = {r, c}; msg = 'Final del texto: renglón '+(r+1)+', celda '+(c+1);
-  } else msg = 'Principio del texto';
+    cur = {r, c}; msg = F$("Final del texto: renglón {0}, celda {1}", r+1, c+1);
+  } else msg = T$('Principio del texto');
   render(); showCur(); navSay(msg, adj);
 }
 /* Controles ajustables: VoiceOver y TalkBack cambian el valor al deslizar arriba o abajo; se toma solo la dirección */
@@ -1394,21 +1535,30 @@ $('bigCell').addEventListener('click', e=>{
 });
 $('readLine').onclick = $('bReadLine').onclick = ()=>readLine(); $('readAll').onclick = $('bReadAll').onclick = ()=>readAll();
 $('bNext').onclick = ()=>bigMove(1); $('bPrev').onclick = ()=>bigMove(-1);
-$('bLine').onclick = ()=>{ if (cur.r<ROWS-1){ { const w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c); echo((w ? w+'. ' : '')+'Renglón '+(cur.r+2)); } cur = {r:cur.r+1, c:0}; flash('Renglón '+(cur.r+1)); render(); showCur(); } else flash('Es el último renglón', true); };
+$('bLine').onclick = ()=>{ if (cur.r<ROWS-1){ { const w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c); echo(F$("{0}Renglón {1}", w ? w+'. ' : '', cur.r+2)); } cur = {r:cur.r+1, c:0}; flash(F$("Renglón {0}", cur.r+1)); render(); showCur(); } else flash(T$('Es el último renglón'), true); };
 $('bClear').onclick = ()=>COMMANDS.clearCell();
 $('bFlip').onclick = ()=>COMMANDS.flip();
 
 /* ---------- Ayuda: tabla de signos, hecha con los mismos datos que usa la traducción ---------- */
-(function buildSigns(){
-  const row = (name, dots) => '<tr><td>'+name+'</td><td>'+dots.split(' ').map(d=>d.split('').join(' ')).join(', ')+'</td><td><span class="bc" aria-hidden="true">'+dots.split(' ').map(d=>U(mk(d))).join('')+'</span></td></tr>';
-  const table = (cap, rows) => '<table><caption>'+cap+'</caption><thead><tr><th scope="col">Signo</th><th scope="col">Puntos</th><th scope="col">Braille</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
-  const letters = 'abcdefghijklmnñopqrstuvwxyz'.split('').map(ch=>row(ch, L[ch]));
-  const accents = ['á','é','í','ó','ú','ü'].map(ch=>row(ch, L[ch]));
-  const special = [row('Mayúscula (antes de la letra)','46'), row('Palabra en mayúsculas','46 46'), row('Signo de número','3456'), row('Separa un número de la letra que sigue (25cm)','5')];
+function buildSigns(){
+  const row = (name, dots) => '<tr><td>'+name+'</td><td>'+dots.split(' ').map(d=>'<span class="dg">'+d.split('').join(' ')+'</span>').join(', ')+'</td><td><span class="bc" aria-hidden="true">'+dots.split(' ').map(d=>U(mk(d))).join('')+'</span></td></tr>';
+  const table = (cap, rows) => '<table><caption>'+cap+'</caption><thead><tr><th scope="col">'+T$('Signo')+'</th><th scope="col">'+T$('Puntos')+'</th><th scope="col">'+T$('Braille')+'</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  const letters = [...abcOf()].map(ch=>row(ch, L[ch]));
   const nums = ['1','2','3','4','5','6','7','8','9','0'].map((d,i)=>row(d, L['abcdefghij'[i]]));
-  const punct = [['Coma','2'],['Punto','3'],['Punto y coma','23'],['Dos puntos','25'],['¿ y ? (interrogación)','26'],['¡ y ! (exclamación)','235'],['Comillas','236'],['Abre paréntesis','126'],['Cierra paréntesis','345'],['Guion','36'],['Asterisco','35'],['Arroba','5']].map(([n,d])=>row(n,d));
-  $('signs').innerHTML = table('Letras', letters) + '<div>'+table('Vocales con tilde y ü', accents)+table('Mayúsculas y números', special)+table('Números (después del signo de número)', nums)+'</div><div>'+table('Puntuación', punct)+'</div>';
-})();
+  const SG = {
+    es:{acc:['á','é','í','ó','ú','ü'].map(ch=>[ch, L[ch]]), accT:'Vocales con tilde y ü',
+      special:[['Mayúscula (antes de la letra)','46'],['Palabra en mayúsculas','46 46'],['Signo de número','3456'],['Separa un número de la letra que sigue (25cm)','5']],
+      punct:[['Coma','2'],['Punto','3'],['Punto y coma','23'],['Dos puntos','25'],['¿ y ? (interrogación)','26'],['¡ y ! (exclamación)','235'],['Comillas','236'],['Abre paréntesis','126'],['Cierra paréntesis','345'],['Guion','36'],['Asterisco','35'],['Arroba','5']]},
+    en:{acc:[['é (acute accent)','45 34 15'],['à (grave accent)','45 16 1'],['ê (circumflex)','45 146 15'],['ü (diaeresis)','45 25 136'],['ñ (tilde)','45 12456 1345'],['ç (cedilla)','45 12346 14']], accT:'Accented letters (the accent goes before the letter)',
+      special:[['Capital (before the letter)','6'],['Word in capitals','6 6'],['Passage in capitals','6 6 6'],['End of capitals','6 3'],['Number sign','3456'],['Separates a number from the letter that follows (25cm)','56']],
+      punct:[['Comma','2'],['Period','256'],['Semicolon','23'],['Colon','25'],['Question mark','236'],['Exclamation mark','235'],['Apostrophe','3'],['Hyphen','36'],['Dash','6 36'],['Open quote','236'],['Close quote','356'],['Open parenthesis','5 126'],['Close parenthesis','5 345'],['Open bracket','46 126'],['Close bracket','46 345'],['Slash','456 34'],['Ellipsis','256 256 256'],['Asterisk','5 35'],['At sign','4 1'],['Ampersand','4 12346'],['Percent','46 356'],['Dollar sign','4 234'],['Plus','5 235'],['Equals','5 2356']]},
+    pt:{acc:XB.pt.m.split(' ').map(x=>[x[0], x.slice(1)]), accT:'Letras com acento e ç',
+      special:[['Maiúscula (antes da letra)','46'],['Palavra em maiúsculas','46 46'],['Sinal de número','3456'],['Separa um número da letra que segue (25cm)','5']],
+      punct:[['Vírgula','2'],['Ponto','3'],['Ponto e vírgula','23'],['Dois pontos','25'],['Ponto de interrogação','26'],['Ponto de exclamação','235'],['Aspas','236'],['Apóstrofo','3'],['Abre parênteses','126 3'],['Fecha parênteses','6 345'],['Abre colchetes','12356 3'],['Fecha colchetes','6 23456'],['Hífen','36'],['Travessão','36 36'],['Reticências','3 3 3'],['Barra','6 2'],['Asterisco','35'],['Arroba','156'],['Por cento','456 356'],['Cifrão','56'],['Igual','2356']]}
+  }[LANG], rows = a => a.map(([n,d])=>row(n,d));
+  $('signs').innerHTML = table(T$('Letras'), letters) + '<div>'+table(SG.accT, rows(SG.acc))+table(T$('Mayúsculas y números'), rows(SG.special))+table(T$('Números (después del signo de número)'), nums)+'</div><div>'+table(T$('Puntuación'), rows(SG.punct))+'</div>';
+}
+buildSigns();
 
 /* ---------- Borrador en este navegador ---------- */
 function persist(){ try{ localStorage.setItem(STORE, JSON.stringify({grid, COLS, ROWS, mode, student:$('student').value, exercise:$('exercise').value, num:$('optNum').checked})); }catch(e){} }
