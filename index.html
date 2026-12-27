@@ -1248,6 +1248,7 @@ function syncMenus(){
 function setLang(l){
   if (l===LANG) return;
   stopReading(); LANG = l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  try { if (/[?&]lang=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch(e){}
   voiceName = voiceNames[l]; esVoice = null; pickVoice();
   applyLang(); buildSigns(); $('says').lang = TAG[l]; applyZoom(); setReadBtns(); render();
   slate.setAttribute('aria-label', slateLabel()); flash(T$('Idioma de la aplicación: español'));
